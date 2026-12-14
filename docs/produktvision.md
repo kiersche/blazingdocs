@@ -73,6 +73,12 @@ Wiederherstellung und die Konsistenz zwischen Metadaten und Dateien bedacht werd
   die Kategorie „Auto“ über die letzten drei Jahre als Diagramm darstellen.
   Dafür benötigte strukturierte Daten, ihre Erfassung und fachliche Regeln sind
   noch zu bestimmen.
+- Eine erste Recherche hat ergeben, dass rechenintensive KI-Verarbeitungen oder
+  Vorverarbeitungen absehbar nicht auf lokaler Hardware ausgeführt werden. Als
+  Alternative scheint Mistral mit seinem Serverless-Tarif interessant zu sein.
+  Es muss noch näher beleuchtet werden, welche Vorverarbeitugnsschritte ggfs.
+  lokal durchgeführt werden können, um sensible Daten nicht zu Mistral
+  schicken zu müssen.
 
 Diese Ideen erweitern das Zielbild; sie sind keine Voraussetzung dafür, zuerst
 einen nützlichen Ablauf vom Import bis zum Wiederfinden umzusetzen.
