@@ -13,15 +13,20 @@ Aufwand verursachen, dass das System im Alltag tatsächlich genutzt wird.
 Der gewünschte Ablauf:
 
 1. Papierdokumente einscannen und die Dateien in Blazingdocs hochladen.
-2. Dokumente mit Kategorien, Dokumentarten und Tags erschließen.
+2. Dokumente mit Kategorien und Dokumentarten erschließen.
 3. Bei Bedarf den Aufbewahrungsort des Papieroriginals hinterlegen.
 4. Dokumente über Metadaten, kombinierbare Filter und Volltextsuche wiederfinden.
 5. Den tatsächlichen Dokumentinhalt direkt in einem eingebetteten Web-Viewer lesen.
 
-Beispiele sind eine chronologische Liste aller Dokumente der Kategorie „Auto“,
-eine Einschränkung auf Rechnungen oder ein Tag wie „steuerrelevant“. Welche
-Informationen als Kategorie, Dokumentart oder Tag modelliert werden, ist noch
-fachlich zu klären. Die Volltextsuche soll OCR-Text gescannter PDFs nutzen; ob OCR
+Dokumente und Kategorien stehen in einer m:n-Beziehung (many-to-many).
+Ein Dokument kann mehreren Kategorien zugeordnet sein, und eine Kategorie kann
+mehrere Dokumente enthalten. So lässt sich etwa eine chronologische Liste der
+Dokumente in „Auto“ auf Rechnungen mit der Kategorie „steuerrelevant“ eingrenzen.
+Welche Informationen als Kategorie oder Dokumentart modelliert werden, ist noch
+fachlich zu klären. Dokumentarten sind als "Template" für PropertyFields gedacht -
+sodass bspw. für neue Rechnungen immer die gleiche Menge von Feldern zum Ausfüllen
+verfügbar ist, ohne dass man sie neu zusammensuchen muss.
+Die Volltextsuche soll OCR-Text gescannter PDFs nutzen; ob OCR
 beim Import ausgeführt wird oder bereits vorhandenen Text voraussetzt, ist offen.
 Eine schnelle, indexgestützte Suche ist gewünscht; die Technik ist nicht festgelegt.
 
