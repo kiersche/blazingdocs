@@ -1,12 +1,13 @@
 using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace blazingdocs.Repositories.Migrations;
 
 /// <inheritdoc />
-public partial class _20261215110343_InitialCreate : Migration
+public partial class _20261215115450_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,9 +16,9 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "Categories",
             columns: table => new
             {
-                CategoryId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                CategoryId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Name = table.Column<string>(type: "text", nullable: false)
             },
             constraints: table =>
             {
@@ -28,10 +29,10 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "DocumentTypes",
             columns: table => new
             {
-                DocumentTypeId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                ParentId = table.Column<int>(type: "int", nullable: true)
+                DocumentTypeId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Name = table.Column<string>(type: "text", nullable: false),
+                ParentId = table.Column<int>(type: "integer", nullable: true)
             },
             constraints: table =>
             {
@@ -47,16 +48,16 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "PhysicalDocumentContainers",
             columns: table => new
             {
-                PhysicalDocumentContainerId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                ParentId = table.Column<int>(type: "int", nullable: true)
+                PhysicalDocumentContainerId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Name = table.Column<string>(type: "text", nullable: false),
+                ParentId = table.Column<int>(type: "integer", nullable: true)
             },
             constraints: table =>
             {
                 table.PrimaryKey("PK_PhysicalDocumentContainers", x => x.PhysicalDocumentContainerId);
                 table.ForeignKey(
-                    name: "FK_PhysicalDocumentContainers_PhysicalDocumentContainers_ParentId",
+                    name: "FK_PhysicalDocumentContainers_PhysicalDocumentContainers_Paren~",
                     column: x => x.ParentId,
                     principalTable: "PhysicalDocumentContainers",
                     principalColumn: "PhysicalDocumentContainerId");
@@ -66,14 +67,14 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "PropertyValues",
             columns: table => new
             {
-                PropertyValueId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                TextValue = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                NumberValue = table.Column<int>(type: "int", nullable: true),
+                PropertyValueId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                TextValue = table.Column<string>(type: "text", nullable: true),
+                NumberValue = table.Column<int>(type: "integer", nullable: true),
                 FloatValue = table.Column<float>(type: "real", nullable: true),
-                MoneyValue = table.Column<decimal>(type: "decimal(19,4)", precision: 19, scale: 4, nullable: true),
-                DateValue = table.Column<DateTime>(type: "datetime2", nullable: true),
-                DateTimeValue = table.Column<DateTime>(type: "datetime2", nullable: true)
+                MoneyValue = table.Column<decimal>(type: "numeric(19,4)", precision: 19, scale: 4, nullable: true),
+                DateValue = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                DateTimeValue = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
             },
             constraints: table =>
             {
@@ -84,11 +85,11 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "Documents",
             columns: table => new
             {
-                DocumentId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                Created = table.Column<DateTime>(type: "datetime2", nullable: false),
-                Modified = table.Column<DateTime>(type: "datetime2", nullable: false),
-                DocumentTypeId = table.Column<int>(type: "int", nullable: true)
+                DocumentId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Created = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                Modified = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                DocumentTypeId = table.Column<int>(type: "integer", nullable: true)
             },
             constraints: table =>
             {
@@ -104,11 +105,11 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "PropertyFields",
             columns: table => new
             {
-                PropertyFieldId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                PropertyType = table.Column<int>(type: "int", nullable: false),
-                DocumentTypeId = table.Column<int>(type: "int", nullable: true)
+                PropertyFieldId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Name = table.Column<string>(type: "text", nullable: false),
+                PropertyType = table.Column<int>(type: "integer", nullable: false),
+                DocumentTypeId = table.Column<int>(type: "integer", nullable: true)
             },
             constraints: table =>
             {
@@ -124,8 +125,8 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "CategoryDocument",
             columns: table => new
             {
-                CategoriesCategoryId = table.Column<int>(type: "int", nullable: false),
-                DocumentsDocumentId = table.Column<int>(type: "int", nullable: false)
+                CategoriesCategoryId = table.Column<int>(type: "integer", nullable: false),
+                DocumentsDocumentId = table.Column<int>(type: "integer", nullable: false)
             },
             constraints: table =>
             {
@@ -148,12 +149,12 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "Files",
             columns: table => new
             {
-                FileId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                RelativePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                OriginalFilename = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                DocumentId = table.Column<int>(type: "int", nullable: true)
+                FileId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                RelativePath = table.Column<string>(type: "text", nullable: false),
+                Description = table.Column<string>(type: "text", nullable: true),
+                OriginalFilename = table.Column<string>(type: "text", nullable: false),
+                DocumentId = table.Column<int>(type: "integer", nullable: true)
             },
             constraints: table =>
             {
@@ -169,11 +170,11 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "PhysicalDocuments",
             columns: table => new
             {
-                PhysicalDocumentId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                IndexInContainer = table.Column<int>(type: "int", nullable: true),
-                PhysicalDocumentContainerId = table.Column<int>(type: "int", nullable: false),
-                DocumentId = table.Column<int>(type: "int", nullable: false)
+                PhysicalDocumentId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                IndexInContainer = table.Column<int>(type: "integer", nullable: true),
+                PhysicalDocumentContainerId = table.Column<int>(type: "integer", nullable: false),
+                DocumentId = table.Column<int>(type: "integer", nullable: false)
             },
             constraints: table =>
             {
@@ -185,7 +186,7 @@ public partial class _20261215110343_InitialCreate : Migration
                     principalColumn: "DocumentId",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
-                    name: "FK_PhysicalDocuments_PhysicalDocumentContainers_PhysicalDocumentContainerId",
+                    name: "FK_PhysicalDocuments_PhysicalDocumentContainers_PhysicalDocume~",
                     column: x => x.PhysicalDocumentContainerId,
                     principalTable: "PhysicalDocumentContainers",
                     principalColumn: "PhysicalDocumentContainerId",
@@ -196,11 +197,11 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "Properties",
             columns: table => new
             {
-                PropertyId = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                PropertyFieldId = table.Column<int>(type: "int", nullable: false),
-                PropertyValueId = table.Column<int>(type: "int", nullable: true),
-                DocumentId = table.Column<int>(type: "int", nullable: false)
+                PropertyId = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                PropertyFieldId = table.Column<int>(type: "integer", nullable: false),
+                PropertyValueId = table.Column<int>(type: "integer", nullable: true),
+                DocumentId = table.Column<int>(type: "integer", nullable: false)
             },
             constraints: table =>
             {
@@ -274,8 +275,7 @@ public partial class _20261215110343_InitialCreate : Migration
             name: "IX_Properties_PropertyValueId",
             table: "Properties",
             column: "PropertyValueId",
-            unique: true,
-            filter: "[PropertyValueId] IS NOT NULL");
+            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_PropertyFields_DocumentTypeId",

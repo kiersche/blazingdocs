@@ -51,8 +51,10 @@ eingebetteter Dokument-Viewer ist ein zentraler Teil des Zielbilds.
 
 - Das Backend verwendet C# mit .NET 11 und EF Core 11.
 - Das Browser-Frontend verwendet React mit Vite und TypeScript. Die erste Dokumentansicht öffnet lokal ausgewählte PDFs.
-- Bisher wurde SQL Server mit EF Core vorgesehen. Eine andere Datenbank ist
-  möglich; es gibt noch keine neue Auswahlentscheidung.
+- PostgreSQL mit Npgsql ist die gewählte relationale Datenbank. Das offizielle
+  Image unterstützt auch ARM64 für den Raspberry Pi. Die integrierte Volltextsuche
+  ist eine Option für OCR-Texte. Lokal läuft PostgreSQL 19 über Docker Compose
+  mit einem Named Volume.
 - Backend-Funktionen und Frontend sollen vervollständigt werden.
 
 Weitere Modernisierungsschritte werden einzeln beauftragt.
@@ -65,8 +67,11 @@ Containerbetrieb, eventuell direkt auf einem zukünftigen NAS, ist eine Option;
 die konkrete Deployment-Methode bleibt offen.
 
 Regelmäßige Backups sollen sowohl die Metadatenbank als auch den Dateispeicher
-abdecken. Bei der späteren Ausarbeitung müssen auch ihre gemeinsame
-Wiederherstellung und die Konsistenz zwischen Metadaten und Dateien bedacht werden.
+abdecken. Geplant sind gemeinsame Sicherungen sowie reine Datenbankexporte,
+wenn ein passender Dateibestand bereits gesichert ist. Gewünscht sind ein
+ZIP-Download und automatische Sicherungen an ein separat konfiguriertes Ziel.
+Die gemeinsame Wiederherstellung und die Konsistenz zwischen Metadaten und Dateien
+sind noch auszuarbeiten.
 
 ## Spätere Erweiterungsideen
 

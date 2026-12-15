@@ -2,8 +2,8 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using blazingdocs.core.Model;
 
 #nullable disable
@@ -16,24 +16,24 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215110343_InitialCreate";
+    public override string LastMigrationId => "20261215115450_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("CategoryDocument", b =>
             {
                 b.Property<int>("CategoriesCategoryId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("DocumentsDocumentId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("CategoriesCategoryId", "DocumentsDocumentId");
 
@@ -46,13 +46,13 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var categoryId = b.Property<int>("CategoryId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(categoryId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(categoryId);
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.HasKey("CategoryId");
 
@@ -63,18 +63,18 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var documentId = b.Property<int>("DocumentId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(documentId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(documentId);
 
                 b.Property<DateTime>("Created")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int?>("DocumentTypeId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<DateTime>("Modified")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("DocumentId");
 
@@ -87,16 +87,16 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var documentTypeId = b.Property<int>("DocumentTypeId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(documentTypeId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(documentTypeId);
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int?>("ParentId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("DocumentTypeId");
 
@@ -109,23 +109,23 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var fileId = b.Property<int>("FileId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(fileId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(fileId);
 
                 b.Property<string>("Description")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int?>("DocumentId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("OriginalFilename")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("RelativePath")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.HasKey("FileId");
 
@@ -138,18 +138,18 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var physicalDocumentId = b.Property<int>("PhysicalDocumentId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(physicalDocumentId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(physicalDocumentId);
 
                 b.Property<int>("DocumentId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int?>("IndexInContainer")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("PhysicalDocumentContainerId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("PhysicalDocumentId");
 
@@ -165,16 +165,16 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var physicalDocumentContainerId = b.Property<int>("PhysicalDocumentContainerId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(physicalDocumentContainerId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(physicalDocumentContainerId);
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int?>("ParentId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("PhysicalDocumentContainerId");
 
@@ -187,18 +187,18 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var propertyId = b.Property<int>("PropertyId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(propertyId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(propertyId);
 
                 b.Property<int>("DocumentId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("PropertyFieldId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int?>("PropertyValueId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("PropertyId");
 
@@ -207,8 +207,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PropertyFieldId");
 
                 b.HasIndex("PropertyValueId")
-                    .IsUnique()
-                    .HasFilter("[PropertyValueId] IS NOT NULL");
+                    .IsUnique();
 
                 b.ToTable("Properties");
             });
@@ -217,19 +216,19 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var propertyFieldId = b.Property<int>("PropertyFieldId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(propertyFieldId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(propertyFieldId);
 
                 b.Property<int?>("DocumentTypeId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int>("PropertyType")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("PropertyFieldId");
 
@@ -242,28 +241,28 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 var propertyValueId = b.Property<int>("PropertyValueId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(propertyValueId);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(propertyValueId);
 
                 b.Property<DateTime?>("DateTimeValue")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime?>("DateValue")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<float?>("FloatValue")
                     .HasColumnType("real");
 
                 b.Property<decimal?>("MoneyValue")
                     .HasPrecision(19, 4)
-                    .HasColumnType("decimal(19,4)");
+                    .HasColumnType("numeric(19,4)");
 
                 b.Property<int?>("NumberValue")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("TextValue")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.HasKey("PropertyValueId");
 
