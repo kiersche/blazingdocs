@@ -3,14 +3,11 @@
 ## Projektkontext
 
 Lies vor fachlichen oder architektonischen Änderungen [docs/produktvision.md](docs/produktvision.md).
-Sie beschreibt den gewünschten Anwendungsfall und grenzt ihn von historischen
-Abstraktionen im Code ab. Beschriebene Ziele sind kein Nachweis bereits
+Sie beschreibt den gewünschten Anwendungsfall. Beschriebene Ziele sind kein Nachweis bereits
 implementierter Funktionen.
 
 Blazingdocs ist ein privates Dokumentenmanagementsystem. Der künftige fachliche
-Fokus liegt auf Dokumenten und dem Wiederfinden ihrer Papieroriginale. Die
-bestehenden Begriffe `PhysicalObject` und `VirtualObject` stammen aus einer
-früheren, breiteren Idee zur Verwaltung beliebiger Gegenstände.
+Fokus liegt auf Dokumenten und dem Wiederfinden ihrer Papieroriginale.
 
 ## Orientierung im Repository
 

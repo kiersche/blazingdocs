@@ -16,7 +16,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261121141034_AlignEf11Model";
+    public override string LastMigrationId => "20261215110343_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,19 +27,19 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("CategoryVirtualObject", b =>
+        modelBuilder.Entity("CategoryDocument", b =>
             {
                 b.Property<int>("CategoriesCategoryId")
                     .HasColumnType("int");
 
-                b.Property<int>("ObjectsVirtualObjectId")
+                b.Property<int>("DocumentsDocumentId")
                     .HasColumnType("int");
 
-                b.HasKey("CategoriesCategoryId", "ObjectsVirtualObjectId");
+                b.HasKey("CategoriesCategoryId", "DocumentsDocumentId");
 
-                b.HasIndex("ObjectsVirtualObjectId");
+                b.HasIndex("DocumentsDocumentId");
 
-                b.ToTable("CategoryVirtualObject");
+                b.ToTable("CategoryDocument");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.Category", b =>
@@ -59,6 +59,52 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Categories");
             });
 
+        modelBuilder.Entity("blazingdocs.core.Model.Document", b =>
+            {
+                var documentId = b.Property<int>("DocumentId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(documentId);
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("datetime2");
+
+                b.Property<int?>("DocumentTypeId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("Modified")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("DocumentId");
+
+                b.HasIndex("DocumentTypeId");
+
+                b.ToTable("Documents");
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.DocumentType", b =>
+            {
+                var documentTypeId = b.Property<int>("DocumentTypeId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(documentTypeId);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int?>("ParentId")
+                    .HasColumnType("int");
+
+                b.HasKey("DocumentTypeId");
+
+                b.HasIndex("ParentId");
+
+                b.ToTable("DocumentTypes");
+            });
+
         modelBuilder.Entity("blazingdocs.core.Model.File", b =>
             {
                 var fileId = b.Property<int>("FileId")
@@ -70,6 +116,9 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<int?>("DocumentId")
+                    .HasColumnType("int");
+
                 b.Property<string>("OriginalFilename")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -78,50 +127,47 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
-                b.Property<int?>("VirtualObjectId")
-                    .HasColumnType("int");
-
                 b.HasKey("FileId");
 
-                b.HasIndex("VirtualObjectId");
+                b.HasIndex("DocumentId");
 
                 b.ToTable("Files");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.PhysicalObject", b =>
+        modelBuilder.Entity("blazingdocs.core.Model.PhysicalDocument", b =>
             {
-                var physicalObjectId = b.Property<int>("PhysicalObjectId")
+                var physicalDocumentId = b.Property<int>("PhysicalDocumentId")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(physicalObjectId);
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(physicalDocumentId);
+
+                b.Property<int>("DocumentId")
+                    .HasColumnType("int");
 
                 b.Property<int?>("IndexInContainer")
                     .HasColumnType("int");
 
-                b.Property<int>("PhysicalObjectContainerId")
+                b.Property<int>("PhysicalDocumentContainerId")
                     .HasColumnType("int");
 
-                b.Property<int>("VirtualObjectId")
-                    .HasColumnType("int");
+                b.HasKey("PhysicalDocumentId");
 
-                b.HasKey("PhysicalObjectId");
-
-                b.HasIndex("PhysicalObjectContainerId");
-
-                b.HasIndex("VirtualObjectId")
+                b.HasIndex("DocumentId")
                     .IsUnique();
 
-                b.ToTable("PhysicalObjects");
+                b.HasIndex("PhysicalDocumentContainerId");
+
+                b.ToTable("PhysicalDocuments");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.PhysicalObjectContainer", b =>
+        modelBuilder.Entity("blazingdocs.core.Model.PhysicalDocumentContainer", b =>
             {
-                var physicalObjectContainerId = b.Property<int>("PhysicalObjectContainerId")
+                var physicalDocumentContainerId = b.Property<int>("PhysicalDocumentContainerId")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(physicalObjectContainerId);
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(physicalDocumentContainerId);
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -130,11 +176,11 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("ParentId")
                     .HasColumnType("int");
 
-                b.HasKey("PhysicalObjectContainerId");
+                b.HasKey("PhysicalDocumentContainerId");
 
                 b.HasIndex("ParentId");
 
-                b.ToTable("PhysicalObjectContainers");
+                b.ToTable("PhysicalDocumentContainers");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.Property", b =>
@@ -145,24 +191,24 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(propertyId);
 
+                b.Property<int>("DocumentId")
+                    .HasColumnType("int");
+
                 b.Property<int>("PropertyFieldId")
                     .HasColumnType("int");
 
                 b.Property<int?>("PropertyValueId")
                     .HasColumnType("int");
 
-                b.Property<int>("VirtualObjectId")
-                    .HasColumnType("int");
-
                 b.HasKey("PropertyId");
+
+                b.HasIndex("DocumentId");
 
                 b.HasIndex("PropertyFieldId");
 
                 b.HasIndex("PropertyValueId")
                     .IsUnique()
                     .HasFilter("[PropertyValueId] IS NOT NULL");
-
-                b.HasIndex("VirtualObjectId");
 
                 b.ToTable("Properties");
             });
@@ -175,6 +221,9 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(propertyFieldId);
 
+                b.Property<int?>("DocumentTypeId")
+                    .HasColumnType("int");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -182,12 +231,9 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PropertyType")
                     .HasColumnType("int");
 
-                b.Property<int?>("VirtualObjectTypeId")
-                    .HasColumnType("int");
-
                 b.HasKey("PropertyFieldId");
 
-                b.HasIndex("VirtualObjectTypeId");
+                b.HasIndex("DocumentTypeId");
 
                 b.ToTable("PropertyFields");
             });
@@ -210,6 +256,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("real");
 
                 b.Property<decimal?>("MoneyValue")
+                    .HasPrecision(19, 4)
                     .HasColumnType("decimal(19,4)");
 
                 b.Property<int?>("NumberValue")
@@ -223,53 +270,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PropertyValues");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.VirtualObject", b =>
-            {
-                var virtualObjectId = b.Property<int>("VirtualObjectId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(virtualObjectId);
-
-                b.Property<DateTime>("Created")
-                    .HasColumnType("datetime2");
-
-                b.Property<DateTime>("Modified")
-                    .HasColumnType("datetime2");
-
-                b.Property<int?>("VirtualObjectTypeId")
-                    .HasColumnType("int");
-
-                b.HasKey("VirtualObjectId");
-
-                b.HasIndex("VirtualObjectTypeId");
-
-                b.ToTable("Objects");
-            });
-
-        modelBuilder.Entity("blazingdocs.core.Model.VirtualObjectType", b =>
-            {
-                var virtualObjectTypeId = b.Property<int>("VirtualObjectTypeId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(virtualObjectTypeId);
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int?>("ParentId")
-                    .HasColumnType("int");
-
-                b.HasKey("VirtualObjectTypeId");
-
-                b.HasIndex("ParentId");
-
-                b.ToTable("ObjectTypes");
-            });
-
-        modelBuilder.Entity("CategoryVirtualObject", b =>
+        modelBuilder.Entity("CategoryDocument", b =>
             {
                 b.HasOne("blazingdocs.core.Model.Category", null)
                     .WithMany()
@@ -277,44 +278,62 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("blazingdocs.core.Model.VirtualObject", null)
+                b.HasOne("blazingdocs.core.Model.Document", null)
                     .WithMany()
-                    .HasForeignKey("ObjectsVirtualObjectId")
+                    .HasForeignKey("DocumentsDocumentId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.Document", b =>
+            {
+                b.HasOne("blazingdocs.core.Model.DocumentType", "DocumentType")
+                    .WithMany("Documents")
+                    .HasForeignKey("DocumentTypeId");
+
+                b.Navigation("DocumentType");
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.DocumentType", b =>
+            {
+                b.HasOne("blazingdocs.core.Model.DocumentType", "Parent")
+                    .WithMany("Children")
+                    .HasForeignKey("ParentId");
+
+                b.Navigation("Parent");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.File", b =>
             {
-                b.HasOne("blazingdocs.core.Model.VirtualObject", "VirtualObject")
+                b.HasOne("blazingdocs.core.Model.Document", "Document")
                     .WithMany("Files")
-                    .HasForeignKey("VirtualObjectId");
+                    .HasForeignKey("DocumentId");
 
-                b.Navigation("VirtualObject");
+                b.Navigation("Document");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.PhysicalObject", b =>
+        modelBuilder.Entity("blazingdocs.core.Model.PhysicalDocument", b =>
             {
-                b.HasOne("blazingdocs.core.Model.PhysicalObjectContainer", "PhysicalObjectContainer")
-                    .WithMany("PhysicalObjects")
-                    .HasForeignKey("PhysicalObjectContainerId")
+                b.HasOne("blazingdocs.core.Model.Document", "Document")
+                    .WithOne("PhysicalDocument")
+                    .HasForeignKey("blazingdocs.core.Model.PhysicalDocument", "DocumentId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("blazingdocs.core.Model.VirtualObject", "VirtualObject")
-                    .WithOne("PhysicalObject")
-                    .HasForeignKey("blazingdocs.core.Model.PhysicalObject", "VirtualObjectId")
+                b.HasOne("blazingdocs.core.Model.PhysicalDocumentContainer", "PhysicalDocumentContainer")
+                    .WithMany("PhysicalDocuments")
+                    .HasForeignKey("PhysicalDocumentContainerId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.Navigation("PhysicalObjectContainer");
+                b.Navigation("Document");
 
-                b.Navigation("VirtualObject");
+                b.Navigation("PhysicalDocumentContainer");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.PhysicalObjectContainer", b =>
+        modelBuilder.Entity("blazingdocs.core.Model.PhysicalDocumentContainer", b =>
             {
-                b.HasOne("blazingdocs.core.Model.PhysicalObjectContainer", "Parent")
+                b.HasOne("blazingdocs.core.Model.PhysicalDocumentContainer", "Parent")
                     .WithMany("Children")
                     .HasForeignKey("ParentId");
 
@@ -323,6 +342,12 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("blazingdocs.core.Model.Property", b =>
             {
+                b.HasOne("blazingdocs.core.Model.Document", "Document")
+                    .WithMany("Properties")
+                    .HasForeignKey("DocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("blazingdocs.core.Model.PropertyField", "PropertyField")
                     .WithMany()
                     .HasForeignKey("PropertyFieldId")
@@ -333,73 +358,49 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .WithOne("Property")
                     .HasForeignKey("blazingdocs.core.Model.Property", "PropertyValueId");
 
-                b.HasOne("blazingdocs.core.Model.VirtualObject", "VirtualObject")
-                    .WithMany("Properties")
-                    .HasForeignKey("VirtualObjectId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                b.Navigation("Document");
 
                 b.Navigation("PropertyField");
 
                 b.Navigation("PropertyValue");
-
-                b.Navigation("VirtualObject");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.PropertyField", b =>
             {
-                b.HasOne("blazingdocs.core.Model.VirtualObjectType", null)
+                b.HasOne("blazingdocs.core.Model.DocumentType", null)
                     .WithMany("PropertyFields")
-                    .HasForeignKey("VirtualObjectTypeId");
+                    .HasForeignKey("DocumentTypeId");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.VirtualObject", b =>
+        modelBuilder.Entity("blazingdocs.core.Model.Document", b =>
             {
-                b.HasOne("blazingdocs.core.Model.VirtualObjectType", "VirtualObjectType")
-                    .WithMany("Objects")
-                    .HasForeignKey("VirtualObjectTypeId");
+                b.Navigation("Files");
 
-                b.Navigation("VirtualObjectType");
+                b.Navigation("PhysicalDocument");
+
+                b.Navigation("Properties");
             });
 
-        modelBuilder.Entity("blazingdocs.core.Model.VirtualObjectType", b =>
-            {
-                b.HasOne("blazingdocs.core.Model.VirtualObjectType", "Parent")
-                    .WithMany("Children")
-                    .HasForeignKey("ParentId");
-
-                b.Navigation("Parent");
-            });
-
-        modelBuilder.Entity("blazingdocs.core.Model.PhysicalObjectContainer", b =>
+        modelBuilder.Entity("blazingdocs.core.Model.DocumentType", b =>
             {
                 b.Navigation("Children");
 
-                b.Navigation("PhysicalObjects");
+                b.Navigation("Documents");
+
+                b.Navigation("PropertyFields");
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.PhysicalDocumentContainer", b =>
+            {
+                b.Navigation("Children");
+
+                b.Navigation("PhysicalDocuments");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.PropertyValue", b =>
             {
                 b.Navigation("Property")
                     .IsRequired();
-            });
-
-        modelBuilder.Entity("blazingdocs.core.Model.VirtualObject", b =>
-            {
-                b.Navigation("Files");
-
-                b.Navigation("PhysicalObject");
-
-                b.Navigation("Properties");
-            });
-
-        modelBuilder.Entity("blazingdocs.core.Model.VirtualObjectType", b =>
-            {
-                b.Navigation("Children");
-
-                b.Navigation("Objects");
-
-                b.Navigation("PropertyFields");
             });
 #pragma warning restore 612, 618
     }

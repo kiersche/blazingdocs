@@ -1,4 +1,4 @@
-﻿using blazingdocs.Domain.VirtualObjects;
+﻿using blazingdocs.Domain.Documents;
 
 namespace blazingdocs.Domain.Propertys
 {
@@ -6,5 +6,5 @@ namespace blazingdocs.Domain.Propertys
         PropertyId PropertyId,
         PropertyField PropertyField,
         PropertyValue? PropertyValue,
-        VirtualObject VirtualObject);
+        Document Document);
 }

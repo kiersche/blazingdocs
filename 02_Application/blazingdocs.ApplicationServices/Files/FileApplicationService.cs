@@ -6,12 +6,12 @@ namespace blazingdocs.ApplicationServices.Files;
 
 internal class FileApplicationService : IFileApplicationService
 {
-    private readonly IObjectRepository objectRepository;
+    private readonly IDocumentRepository documentRepository;
     private readonly IFileRepository fileRepository;
 
-    public FileApplicationService(IObjectRepository objectRepository, IFileRepository fileRepository)
+    public FileApplicationService(IDocumentRepository documentRepository, IFileRepository fileRepository)
     {
-        this.objectRepository = objectRepository;
+        this.documentRepository = documentRepository;
         this.fileRepository = fileRepository;
     }
 
@@ -20,7 +20,7 @@ internal class FileApplicationService : IFileApplicationService
         RelativePath relativeStoredPath = await fileRepository.StoreFile(fileContent);
 
         StoredFileFactory storageCandidate = new(relativeStoredPath, fileDescriptor.OriginalFilename, fileDescriptor.Description);
-        StoredFile storedFile = await objectRepository.SaveFileAsync(storageCandidate);
+        StoredFile storedFile = await documentRepository.SaveFileAsync(storageCandidate);
 
         return storedFile;
     }

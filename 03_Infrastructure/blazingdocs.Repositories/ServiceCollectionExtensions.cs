@@ -11,7 +11,7 @@ public static class ServiceCollectionExtensions
     public static void AddRepositories(this IServiceCollection services, string? connectionString)
     {
         services.AddDbContext<DmsDbContext>(options => options.UseSqlServer(connectionString ?? throw new System.InvalidOperationException("Configure ConnectionStrings:Blazingdocs to use SQL Server.")));
-        services.AddTransient<IObjectRepository, ObjectRepository>();
+        services.AddTransient<IDocumentRepository, DocumentRepository>();
         services.AddTransient<IFileRepository, FileRepository>();
     }
 }

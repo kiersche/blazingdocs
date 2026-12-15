@@ -37,11 +37,9 @@ geografischen Koordinaten. Beispielsweise liegt ein Dokument im „roten Ordner�
 der wiederum im „Arbeitszimmer“ liegt. Diese Hierarchie soll genügen, um das
 Papieroriginal zu finden.
 
-Eine frühere Erweiterungsidee war, beliebige physische und virtuelle Gegenstände
-zu verwalten. Daher finden sich im Code Begriffe wie `PhysicalObject` und
-`VirtualObject`. Die gewünschte Weiterentwicklung soll wieder klar auf Dokumente
-ausgerichtet sein. Die allgemeine Inventarverwaltung ist kein Produktziel.
-Die Containerhierarchie für Papieroriginale bleibt dagegen fachlich relevant.
+Das Datenmodell verwendet `Document` für das erfasste Dokument und
+`PhysicalDocument` für sein Papieroriginal. Wenn ein Papieroriginal erfasst ist,
+gehört es zu einem verschachtelbaren Aufbewahrungscontainer.
 
 ## Benutzeroberfläche
 

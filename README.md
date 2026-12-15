@@ -26,6 +26,8 @@ dotnet tool restore
 dotnet ef migrations list --project 03_Infrastructure/blazingdocs.Repositories --startup-project $server -- --environment Development
 ```
 
+Die aktuelle Initialmigration ist für eine leere Datenbank vorgesehen.
+
 Der Vite-Build im Verzeichnis `01_Execution/blazingdocs.UI.Client` schreibt
 die React-Anwendung nach `wwwroot/client` im Serverprojekt. Für einen Publish
 mit Oberfläche zuerst dort `npm run build` mit installierten npm-Abhängigkeiten
