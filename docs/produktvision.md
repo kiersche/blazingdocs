@@ -1,7 +1,7 @@
 # Produktvision: Blazingdocs
 
-Diese Beschreibung hält die vom Projektinhaber am 8. November 2026 erläuterte
-Intention fest. Sie beschreibt das Zielbild, nicht den geprüften Funktionsumfang.
+Diese Beschreibung entwickelt die am 8. November 2026 erläuterte Produktidee
+weiter. Sie beschreibt das Zielbild, nicht den geprüften Funktionsumfang.
 
 ## Zweck und Nutzung
 
@@ -23,12 +23,48 @@ Ein Dokument kann mehreren Kategorien zugeordnet sein, und eine Kategorie kann
 mehrere Dokumente enthalten. So lässt sich etwa eine chronologische Liste der
 Dokumente in „Auto“ auf Rechnungen mit der Kategorie „steuerrelevant“ eingrenzen.
 Welche Informationen als Kategorie oder Dokumentart modelliert werden, ist noch
-fachlich zu klären. Dokumentarten sind als "Template" für PropertyFields gedacht -
-sodass bspw. für neue Rechnungen immer die gleiche Menge von Feldern zum Ausfüllen
-verfügbar ist, ohne dass man sie neu zusammensuchen muss.
+fachlich zu klären.
+
 Die Volltextsuche soll OCR-Text gescannter PDFs nutzen; ob OCR
 beim Import ausgeführt wird oder bereits vorhandenen Text voraussetzt, ist offen.
 Eine schnelle, indexgestützte Suche ist gewünscht; die Technik ist nicht festgelegt.
+
+## Dokumentarten und Metadaten
+
+Die einzige Basis-Dokumentart „Dokument“ soll als Seed-Datensatz mitgeliefert
+werden. Auch Administratoren dürfen sie und ihre Felddefinitionen vorerst
+weder ändern noch löschen oder verschieben. Dokumente können dauerhaft dieser
+Art angehören. Sie bietet drei optionale, für den Code stabil identifizierbare
+Felder an – Titel, Dokumentdatum und Notizen. Die Zeitstempel `Created` und
+`Modified` setzt das System direkt am `Document`.
+
+Für den Titel soll die Oberfläche einen editierbaren Vorschlag anbieten.
+Vorrang hat auslesbarer Dokumenttext einschließlich OCR-Text. Fehlt ein
+brauchbarer Vorschlag, dient ein aussagekräftiger Dateiname als Grundlage,
+sonst „Neues Dokument - [Zeitstempel]“. Eine separate Bezeichnung entfällt.
+
+Jede weitere Dokumentart hat genau eine übergeordnete Art. Die Hierarchie ist
+zyklenfrei. Für den ersten Durchstich ist die Folge „Dokument → Korrespondenz
+→ Rechnung“ vorgesehen. Ein Filter in Suche oder Übersicht umfasst die gewählte
+Art und sämtliche Nachfahren.
+
+Eine Dokumentart erbt alle `PropertyFields` ihrer Vorfahren. Neue Felder stehen
+auch bestehenden Nachfahren zur Verfügung. Eine Unterart kann den Anzeigenamen
+eines geerbten Felds ändern, etwa „Dokumentdatum“ in „Rechnungsdatum“. Identität
+und Datentyp bleiben erhalten. Bei der späteren Verwaltung sollen Client und
+Backend die Regeln prüfen und die API verständliche Validierungsfehler liefern.
+
+## Posteingang und spätere Bearbeitung
+
+Dokumente sollen sich auch stapelweise ohne manuelle Metadaten erfassen lassen.
+Im Posteingang sollen sie zur späteren Bearbeitung leicht auffindbar sein.
+Nutzer sollen ein Dokument auch unverändert als abgearbeitet bestätigen können.
+Offen ist, wie Empfehlungen oder Pflichtfelder den Abschluss beeinflussen.
+
+Beim Wechsel der Dokumentart
+soll die Oberfläche eine Zuordnung der bisherigen Werte zu den neuen Feldern
+vorschlagen. Offen bleibt, ob unabhängige Dokumentarten Felder gemeinsam nutzen
+und ob einzelne Dokumente zusätzliche Felder erhalten können.
 
 ## Physische Ablage
 
@@ -46,6 +82,8 @@ gehört es zu einem verschachtelbaren Aufbewahrungscontainer.
 Gewünscht ist eine übersichtliche, ansprechende und schnelle Browseroberfläche.
 Suche, Erfassung und Dokumentansicht sollen sich nahtlos anfühlen. Ein gut
 eingebetteter Dokument-Viewer ist ein zentraler Teil des Zielbilds.
+Je nach Bildschirmgröße und Aufgabe sollen sich Vorschau und Metadatenerfassung
+gleichzeitig anzeigen lassen und unterschiedlich viel Platz einnehmen können.
 
 ## Technische Ausgangslage und Entwicklungsrichtung
 
