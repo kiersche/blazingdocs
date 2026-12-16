@@ -16,7 +16,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215115450_InitialCreate";
+    public override string LastMigrationId => "20261216103103_DocumentInbox";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -74,6 +74,10 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<DateTime>("Modified")
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("ReviewedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("DocumentId");
@@ -90,6 +94,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(documentTypeId);
+                NpgsqlPropertyBuilderExtensions.HasIdentityOptions(documentTypeId, 100L, null, null, null, null, null);
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -102,7 +107,41 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ParentId");
 
-                b.ToTable("DocumentTypes");
+                b.ToTable("DocumentTypes", t =>
+                    {
+                        t.HasCheckConstraint("CK_DocumentTypes_Root", "(\"DocumentTypeId\" = 1) = (\"ParentId\" IS NULL) AND \"DocumentTypeId\" IS DISTINCT FROM \"ParentId\" ");
+                    });
+
+                b.HasData(
+                    new
+                    {
+                        DocumentTypeId = 1,
+                        Name = "Dokument"
+                    },
+                    new
+                    {
+                        DocumentTypeId = 2,
+                        Name = "Korrespondenz",
+                        ParentId = 1
+                    },
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        Name = "Rechnung",
+                        ParentId = 2
+                    },
+                    new
+                    {
+                        DocumentTypeId = 4,
+                        Name = "Vertrag",
+                        ParentId = 1
+                    },
+                    new
+                    {
+                        DocumentTypeId = 5,
+                        Name = "Zeugnis",
+                        ParentId = 1
+                    });
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.File", b =>
@@ -202,11 +241,12 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("PropertyId");
 
-                b.HasIndex("DocumentId");
-
                 b.HasIndex("PropertyFieldId");
 
                 b.HasIndex("PropertyValueId")
+                    .IsUnique();
+
+                b.HasIndex("DocumentId", "PropertyFieldId")
                     .IsUnique();
 
                 b.ToTable("Properties");
@@ -219,9 +259,16 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(propertyFieldId);
+                NpgsqlPropertyBuilderExtensions.HasIdentityOptions(propertyFieldId, 100L, null, null, null, null, null);
 
-                b.Property<int?>("DocumentTypeId")
+                b.Property<int>("DisplayOrder")
                     .HasColumnType("integer");
+
+                b.Property<int>("DocumentTypeId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsRecommended")
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -235,6 +282,163 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("DocumentTypeId");
 
                 b.ToTable("PropertyFields");
+
+                b.HasData(
+                    new
+                    {
+                        PropertyFieldId = 1,
+                        DisplayOrder = 10,
+                        DocumentTypeId = 1,
+                        IsRecommended = false,
+                        Name = "Titel",
+                        PropertyType = 0
+                    },
+                    new
+                    {
+                        PropertyFieldId = 2,
+                        DisplayOrder = 20,
+                        DocumentTypeId = 1,
+                        IsRecommended = false,
+                        Name = "Dokumentdatum",
+                        PropertyType = 4
+                    },
+                    new
+                    {
+                        PropertyFieldId = 3,
+                        DisplayOrder = 1000,
+                        DocumentTypeId = 1,
+                        IsRecommended = false,
+                        Name = "Notizen",
+                        PropertyType = 0
+                    },
+                    new
+                    {
+                        PropertyFieldId = 4,
+                        DisplayOrder = 30,
+                        DocumentTypeId = 2,
+                        IsRecommended = false,
+                        Name = "Absender",
+                        PropertyType = 0
+                    },
+                    new
+                    {
+                        PropertyFieldId = 5,
+                        DisplayOrder = 40,
+                        DocumentTypeId = 2,
+                        IsRecommended = false,
+                        Name = "Empfänger",
+                        PropertyType = 0
+                    },
+                    new
+                    {
+                        PropertyFieldId = 6,
+                        DisplayOrder = 50,
+                        DocumentTypeId = 3,
+                        IsRecommended = true,
+                        Name = "Rechnungsnummer",
+                        PropertyType = 0
+                    },
+                    new
+                    {
+                        PropertyFieldId = 7,
+                        DisplayOrder = 60,
+                        DocumentTypeId = 3,
+                        IsRecommended = true,
+                        Name = "Rechnungsbetrag",
+                        PropertyType = 3
+                    },
+                    new
+                    {
+                        PropertyFieldId = 8,
+                        DisplayOrder = 70,
+                        DocumentTypeId = 3,
+                        IsRecommended = false,
+                        Name = "Fälligkeitsdatum",
+                        PropertyType = 4
+                    },
+                    new
+                    {
+                        PropertyFieldId = 9,
+                        DisplayOrder = 30,
+                        DocumentTypeId = 4,
+                        IsRecommended = false,
+                        Name = "Vertragsnummer",
+                        PropertyType = 0
+                    },
+                    new
+                    {
+                        PropertyFieldId = 10,
+                        DisplayOrder = 40,
+                        DocumentTypeId = 4,
+                        IsRecommended = false,
+                        Name = "Vertragsbeginn",
+                        PropertyType = 4
+                    },
+                    new
+                    {
+                        PropertyFieldId = 11,
+                        DisplayOrder = 50,
+                        DocumentTypeId = 4,
+                        IsRecommended = false,
+                        Name = "Vertragsende",
+                        PropertyType = 4
+                    },
+                    new
+                    {
+                        PropertyFieldId = 12,
+                        DisplayOrder = 30,
+                        DocumentTypeId = 5,
+                        IsRecommended = false,
+                        Name = "Aussteller",
+                        PropertyType = 0
+                    });
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.PropertyFieldOverride", b =>
+            {
+                b.Property<int>("DocumentTypeId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("PropertyFieldId")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<bool?>("IsRecommended")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .HasColumnType("text");
+
+                b.HasKey("DocumentTypeId", "PropertyFieldId");
+
+                b.HasIndex("PropertyFieldId");
+
+                b.ToTable("PropertyFieldOverrides");
+
+                b.HasData(
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        PropertyFieldId = 2,
+                        DisplayOrder = 35,
+                        IsRecommended = true,
+                        Name = "Rechnungsdatum"
+                    },
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        PropertyFieldId = 4,
+                        IsRecommended = true,
+                        Name = "Rechnungssteller"
+                    },
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        PropertyFieldId = 5,
+                        Name = "Rechnungsempfänger"
+                    });
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.PropertyValue", b =>
@@ -368,7 +572,24 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("blazingdocs.core.Model.DocumentType", null)
                     .WithMany("PropertyFields")
-                    .HasForeignKey("DocumentTypeId");
+                    .HasForeignKey("DocumentTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.PropertyFieldOverride", b =>
+            {
+                b.HasOne("blazingdocs.core.Model.DocumentType", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentTypeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("blazingdocs.core.Model.PropertyField", null)
+                    .WithMany()
+                    .HasForeignKey("PropertyFieldId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.Document", b =>

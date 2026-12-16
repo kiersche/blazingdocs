@@ -8,6 +8,7 @@ namespace blazingdocs.core.Model
         public int DocumentId { get; set; }
         public DateTime Created { get; set; }
         public DateTime Modified { get; set; }
+        public DateTimeOffset? ReviewedAt { get; set; }
 
         public PhysicalDocument? PhysicalDocument { get; set; }
 

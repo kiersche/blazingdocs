@@ -14,5 +14,6 @@ namespace blazingdocs.Domain.Documents
         DocumentType? DocumentType,
         IEnumerable<Property> Properties,
         IEnumerable<File> Files,
-        IEnumerable<Category> Categories);
+        IEnumerable<Category> Categories,
+        System.DateTimeOffset? ReviewedAt = null);
 }

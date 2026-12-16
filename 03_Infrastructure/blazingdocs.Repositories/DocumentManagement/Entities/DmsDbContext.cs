@@ -7,6 +7,12 @@ namespace blazingdocs.core.Model
         public DbSet<Category> Categories { get; set; } = null!;
         public DbSet<Document> Documents { get; set; } = null!;
         public DbSet<DocumentType> DocumentTypes { get; set; } = null!;
+        public DbSet<PropertyFieldOverride> PropertyFieldOverrides => Set<PropertyFieldOverride>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            DocumentSchema.Configure(modelBuilder);
+        }
         public DbSet<File> Files { get; set; } = null!;
         public DbSet<PhysicalDocument> PhysicalDocuments { get; set; } = null!;
         public DbSet<PhysicalDocumentContainer> PhysicalDocumentContainers { get; set; } = null!;

@@ -42,6 +42,7 @@ Für den Titel soll die Oberfläche einen editierbaren Vorschlag anbieten.
 Vorrang hat auslesbarer Dokumenttext einschließlich OCR-Text. Fehlt ein
 brauchbarer Vorschlag, dient ein aussagekräftiger Dateiname als Grundlage,
 sonst „Neues Dokument - [Zeitstempel]“. Eine separate Bezeichnung entfällt.
+Asynchrone Vorschläge aus OCR oder KI dürfen Nutzereingaben nie überschreiben.
 
 Jede weitere Dokumentart hat genau eine übergeordnete Art. Die Hierarchie ist
 zyklenfrei. Für den ersten Durchstich ist die Folge „Dokument → Korrespondenz
@@ -51,7 +52,10 @@ Art und sämtliche Nachfahren.
 Eine Dokumentart erbt alle `PropertyFields` ihrer Vorfahren. Neue Felder stehen
 auch bestehenden Nachfahren zur Verfügung. Eine Unterart kann den Anzeigenamen
 eines geerbten Felds ändern, etwa „Dokumentdatum“ in „Rechnungsdatum“. Identität
-und Datentyp bleiben erhalten. Bei der späteren Verwaltung sollen Client und
+und Datentyp bleiben erhalten. Auch Empfehlung und Anzeigereihenfolge lassen
+sich überschreiben. Für jede dieser drei Einstellungen gilt unabhängig der
+nächstgelegene gesetzte Wert in der Vererbungskette.
+Bei der späteren Verwaltung sollen Client und
 Backend die Regeln prüfen und die API verständliche Validierungsfehler liefern.
 
 ## Posteingang und spätere Bearbeitung
@@ -59,7 +63,11 @@ Backend die Regeln prüfen und die API verständliche Validierungsfehler liefern
 Dokumente sollen sich auch stapelweise ohne manuelle Metadaten erfassen lassen.
 Im Posteingang sollen sie zur späteren Bearbeitung leicht auffindbar sein.
 Nutzer sollen ein Dokument auch unverändert als abgearbeitet bestätigen können.
-Offen ist, wie Empfehlungen oder Pflichtfelder den Abschluss beeinflussen.
+Leere empfohlene Felder verhindern die Freigabe nicht. Eingegebene Werte
+müssen zum Datentyp passen. Ohne Freigabezeitpunkt (`ReviewedAt`) befindet sich
+ein Dokument im Posteingang. Speichern allein ändert daran nichts. Eine Freigabe
+lässt sich zurücknehmen. Später soll dieselbe Metadatenerfassung auch direkt beim
+Upload mit optionaler sofortiger Freigabe verfügbar sein.
 
 Beim Wechsel der Dokumentart
 soll die Oberfläche eine Zuordnung der bisherigen Werte zu den neuen Feldern
@@ -88,7 +96,8 @@ gleichzeitig anzeigen lassen und unterschiedlich viel Platz einnehmen können.
 ## Technische Ausgangslage und Entwicklungsrichtung
 
 - Das Backend verwendet C# mit .NET 11 und EF Core 11.
-- Das Browser-Frontend verwendet React mit Vite und TypeScript. Die erste Dokumentansicht öffnet lokal ausgewählte PDFs.
+- Das Browser-Frontend verwendet React mit Vite und TypeScript. Der erste
+  Durchstich umfasst PDF-Import, Posteingang, Vorschau und Metadatenerfassung.
 - PostgreSQL mit Npgsql ist die gewählte relationale Datenbank. Das offizielle
   Image unterstützt auch ARM64 für den Raspberry Pi. Die integrierte Volltextsuche
   ist eine Option für OCR-Texte. Lokal läuft PostgreSQL 19 über Docker Compose

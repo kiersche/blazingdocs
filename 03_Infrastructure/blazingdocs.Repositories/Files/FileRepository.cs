@@ -29,8 +29,17 @@ internal class FileRepository : IFileRepository
         } while (System.IO.File.Exists(destination));
 
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-        await using var output = new FileStream(destination, FileMode.CreateNew);
-        await file.CopyToAsync(output);
+        var output = new FileStream(destination, FileMode.CreateNew);
+        try
+        {
+            await using (output)
+                await file.CopyToAsync(output);
+        }
+        catch
+        {
+            System.IO.File.Delete(destination);
+            throw;
+        }
         return relativePath;
     }
 }

@@ -24,7 +24,10 @@ $server = '01_Execution/blazingdocs.UI.Server'
 dotnet user-secrets set "ConnectionStrings:Blazingdocs" "Host=127.0.0.1;Port=5432;Database=blazingdocs;Username=blazingdocs;Password=<Passwort>" --project $server
 dotnet tool restore
 dotnet ef database update --project 03_Infrastructure/blazingdocs.Repositories --startup-project $server -- --environment Development
-dotnet run --project $server
+pnpm --dir 01_Execution/blazingdocs.UI.Client install --frozen-lockfile
+pnpm --dir 01_Execution/blazingdocs.UI.Client build
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run --project $server --urls http://127.0.0.1:5000
 ```
 
 Die Initialmigration setzt eine leere PostgreSQL-Datenbank voraus. Sie übernimmt
@@ -38,9 +41,12 @@ aus `.env` nur bei der Initialisierung. Für einen Neustart genügt
 
 ### Dateispeicher
 
-Beim Start muss `StorageRootPath` auf einen absoluten Pfad der jeweiligen
-Plattform zeigen, etwa `D:/blazingdocs-storage` unter Windows oder
-`/mnt/nas/blazingdocs` unter Linux. Der Server benötigt Schreibzugriff.
+In `appsettings.Development.json` ist `StorageRootPath` auf `C:\blazingdocs-fs`
+gesetzt. Der Server benötigt Schreibzugriff auf diesen Ordner. Ein vorhandener
+User-Secret-Eintrag für `StorageRootPath` überschreibt diesen Wert. Mit
+`dotnet user-secrets remove StorageRootPath --project 01_Execution/blazingdocs.UI.Server`
+lässt er sich entfernen. Für andere Plattformen einen passenden absoluten
+Pfad konfigurieren, etwa `/mnt/nas/blazingdocs` unter Linux.
 In der Datenbank steht nur der Pfad darunter, etwa `2026/11/21/abcd1234.xyz`.
 Beim Umzug des Bestands die Verzeichnisstruktur beibehalten und den neuen
 Hauptordner konfigurieren.
@@ -64,9 +70,32 @@ Für eine vollständige Sicherung auch den passenden Stand von `StorageRootPath`
 sichern. Bis es eine koordinierte Sicherung gibt, während beider Schritte alle
 Schreibzugriffe pausieren. Sicherungen geschützt und getrennt vom Original aufbewahren.
 
+### Posteingang
+
+Unter [localhost](http://127.0.0.1:5000) eine oder mehrere PDFs auswählen
+oder ablegen. Pro Datei entsteht ein Dokument. Die API prüft die PDF-Signatur,
+der Viewer verarbeitet die Datei. Die lokale Anwendung hat keine Anmeldung.
+Nur lokal betreiben und mit vertrauenswürdigen PDFs testen.
+
+„Speichern“ behält den Bearbeitungsstatus bei. „Fertig“ gibt auch ein Dokument
+ohne Metadaten frei. Unter „Alle Dokumente“ lässt es sich wieder in den
+Posteingang legen. Die Suche berücksichtigt Titel, ursprünglichen Dateinamen
+und Dokumentart. Der Dokumentartfilter schließt Unterarten ein.
+Ein Typwechsel mit wegfallenden Werten erfordert zuerst deren bewusstes
+Entfernen und Speichern. Ein automatisches Mapping ist noch offen.
+
+Die Migration `DocumentInbox` liefert die Dokumentarten und Felder mit. IDs
+1 bis 99 sind für mitgelieferte Definitionen reserviert. PostgreSQL generiert
+bei beiden Tabellen IDs ab 100. Explizite IDs bleiben für Migrationen möglich.
+Die Anwendung bietet keine Schreib-API für Definitionen an.
+
+Der API-Test `node tests/inbox.mjs http://127.0.0.1:5182` erwartet einen
+separaten Testserver mit eigener migrierter Datenbank und eigenem Speicherpfad.
+Er legt zwei Beispiel-PDFs an und lässt sie zur manuellen Prüfung stehen.
+
 ### Frontend und Publish
 
 Der Vite-Build im Verzeichnis `01_Execution/blazingdocs.UI.Client` schreibt
 die React-Anwendung nach `wwwroot/client` im Serverprojekt. Für einen Publish
-mit Oberfläche zuerst dort `npm run build` mit installierten npm-Abhängigkeiten
+mit Oberfläche zuerst dort `pnpm build` mit installierten Abhängigkeiten
 ausführen, danach im Hauptverzeichnis `dotnet publish 01_Execution/blazingdocs.UI.Server -c Release`.
