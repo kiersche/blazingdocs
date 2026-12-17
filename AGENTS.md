@@ -59,6 +59,29 @@ Projektdateien. Build, Start und lokale Konfiguration sind in der [README.md](RE
 - Architekturregeln mit den automatischen Tests unter
   `tests/blazingdocs.ArchitectureTests` absichern und beim Ändern mitpflegen.
 
+## HTTP-API
+
+- Endpunkte nach fachlicher Verantwortung gruppieren, unabhängig von UI-Ansichten
+  und Datenbanktabellen. Eigenständig verwaltbare Ressourcen erhalten eigene
+  Controller. Dokumentarten auch für die Navigation über `DocumentTypesController`
+  unter `/api/document-types` abrufen.
+- Controller, Application Services und Repositories jeweils nach ihrer Aufgabe
+  aufteilen. Ein Controller darf mehrere Application Services verwenden.
+- Basisrouten nach dem Schema `/api/{resources}` im englischen Plural und in
+  kebab-case benennen. Die ID der adressierten Ressource im Pfad übergeben.
+  Für abhängige Ressourcen und Zuordnungen sind Unterrouten möglich.
+- `GET` zum Lesen, `POST` zum Anlegen, `PUT` zum Aktualisieren und `DELETE` zum
+  Löschen verwenden. Anlegen und Aktualisieren in Controller, Application Service
+  und Repository trennen. Nur das Frontend darf über eine gemeinsame
+  Save-Funktion anhand einer optionalen ID zwischen beiden Operationen wählen.
+- Fachliche Aktionen als benannte POST-Unterrouten anbieten, etwa
+  `/api/documents/{id}/review` und `/api/documents/{id}/revoke-review`.
+  Reines Speichern der Metadaten lässt die Freigabe unverändert. Speichern
+  und Freigeben dürfen als expliziter Anwendungsfall atomar erfolgen.
+- Komplexe Such- und Filterabfragen über `POST /api/{resources}/query` mit
+  Request Contract im Controller der gesuchten Ressource anbieten. Einen
+  eigenen Suchcontroller erst bei ressourcenübergreifender Suche einführen.
+
 ## Zusammenarbeit
 
 - Unterscheide aktuellen Implementierungsstand, Produktziele und offene Ideen.
