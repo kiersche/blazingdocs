@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 
-namespace blazingdocs.Domain.Documents
-{
-    public record DocumentCreatedTime(DateTime Value);
-}
+namespace blazingdocs.Domain.Documents;
+
+public record DocumentCreatedTime(DateTimeOffset Value);

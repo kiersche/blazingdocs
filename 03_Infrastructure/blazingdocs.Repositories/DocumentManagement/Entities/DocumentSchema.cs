@@ -1,4 +1,7 @@
+using System;
+using blazingdocs.Domain.Propertys;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace blazingdocs.core.Model;
 
@@ -9,57 +12,63 @@ internal static class DocumentSchema
     private const int Sender = 4, Recipient = 5;
     private const int FirstCustomId = 100;
 
-    public static void Configure(ModelBuilder model)
+    public static void ConfigureDocumentSchema(ModelBuilder model)
     {
-        var types = model.Entity<DocumentType>();
-        types.Property(t => t.DocumentTypeId).HasIdentityOptions(startValue: FirstCustomId);
-        types.ToTable(t => t.HasCheckConstraint("CK_DocumentTypes_Root",
+        var documentTypes = model.Entity<DocumentType>();
+        documentTypes.Property(t => t.DocumentTypeId).HasIdentityOptions(startValue: FirstCustomId);
+        documentTypes.ToTable(t => t.HasCheckConstraint("CK_DocumentTypes_Root",
             """("DocumentTypeId" = 1) = ("ParentId" IS NULL) AND "DocumentTypeId" IS DISTINCT FROM "ParentId" """));
-        types.HasData(
-            new DocumentType { DocumentTypeId = Root, Name = "Dokument" },
-            new DocumentType { DocumentTypeId = Correspondence, Name = "Korrespondenz", ParentId = Root },
-            new DocumentType { DocumentTypeId = Invoice, Name = "Rechnung", ParentId = Correspondence },
-            new DocumentType { DocumentTypeId = 4, Name = "Vertrag", ParentId = Root },
-            new DocumentType { DocumentTypeId = 5, Name = "Zeugnis", ParentId = Root });
+        documentTypes.HasData(
+            new DocumentType { DocumentTypeId = Root, DocumentTypeName = "Dokument" },
+            new DocumentType { DocumentTypeId = Correspondence, DocumentTypeName = "Korrespondenz", ParentDocumentTypeId = Root },
+            new DocumentType { DocumentTypeId = Invoice, DocumentTypeName = "Rechnung", ParentDocumentTypeId = Correspondence },
+            new DocumentType { DocumentTypeId = 4, DocumentTypeName = "Vertrag", ParentDocumentTypeId = Root },
+            new DocumentType { DocumentTypeId = 5, DocumentTypeName = "Zeugnis", ParentDocumentTypeId = Root });
 
-        var fields = model.Entity<PropertyField>();
-        fields.Property(f => f.PropertyFieldId).HasIdentityOptions(startValue: FirstCustomId);
-        fields.HasOne<DocumentType>().WithMany(t => t.PropertyFields)
+        var propertyFields = model.Entity<PropertyField>();
+        propertyFields.Property(f => f.PropertyFieldId).HasIdentityOptions(startValue: FirstCustomId);
+        propertyFields.HasOne<DocumentType>().WithMany(t => t.PropertyFields)
             .HasForeignKey(f => f.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
-        fields.HasData(
-            Field(Title, Root, "Titel", 10),
-            Field(DocumentDate, Root, "Dokumentdatum", 20, PropertyType.Date),
-            Field(Notes, Root, "Notizen", 1000),
-            Field(Sender, Correspondence, "Absender", 30),
-            Field(Recipient, Correspondence, "Empfänger", 40),
-            Field(6, Invoice, "Rechnungsnummer", 50, recommended: true),
-            Field(7, Invoice, "Rechnungsbetrag", 60, PropertyType.Money, true),
-            Field(8, Invoice, "Fälligkeitsdatum", 70, PropertyType.Date),
-            Field(9, 4, "Vertragsnummer", 30),
-            Field(10, 4, "Vertragsbeginn", 40, PropertyType.Date),
-            Field(11, 4, "Vertragsende", 50, PropertyType.Date),
-            Field(12, 5, "Aussteller", 30));
+        propertyFields.HasData(
+            CreatePropertyField(Title, Root, "Titel", 10),
+            CreatePropertyField(DocumentDate, Root, "Dokumentdatum", 20, PropertyType.Date),
+            CreatePropertyField(Notes, Root, "Notizen", 1000),
+            CreatePropertyField(Sender, Correspondence, "Absender", 30),
+            CreatePropertyField(Recipient, Correspondence, "Empfänger", 40),
+            CreatePropertyField(6, Invoice, "Rechnungsnummer", 50, recommended: true),
+            CreatePropertyField(7, Invoice, "Rechnungsbetrag", 60, PropertyType.Money, true),
+            CreatePropertyField(8, Invoice, "Fälligkeitsdatum", 70, PropertyType.Date),
+            CreatePropertyField(9, 4, "Vertragsnummer", 30),
+            CreatePropertyField(10, 4, "Vertragsbeginn", 40, PropertyType.Date),
+            CreatePropertyField(11, 4, "Vertragsende", 50, PropertyType.Date),
+            CreatePropertyField(12, 5, "Aussteller", 30));
 
-        var overrides = model.Entity<PropertyFieldOverride>();
-        overrides.HasKey(o => new { o.DocumentTypeId, o.PropertyFieldId });
-        overrides.HasOne<DocumentType>().WithMany().HasForeignKey(o => o.DocumentTypeId);
-        overrides.HasOne<PropertyField>().WithMany().HasForeignKey(o => o.PropertyFieldId);
-        overrides.HasData(
+        var fieldOverrides = model.Entity<PropertyFieldOverride>();
+        fieldOverrides.HasKey(o => new { o.DocumentTypeId, o.PropertyFieldId });
+        fieldOverrides.HasOne<DocumentType>().WithMany().HasForeignKey(o => o.DocumentTypeId);
+        fieldOverrides.HasOne<PropertyField>().WithMany().HasForeignKey(o => o.PropertyFieldId);
+        fieldOverrides.HasData(
             new PropertyFieldOverride { DocumentTypeId = Invoice, PropertyFieldId = DocumentDate,
-                Name = "Rechnungsdatum", IsRecommended = true, DisplayOrder = 35 },
+                PropertyFieldName = "Rechnungsdatum", IsRecommended = true, DisplayOrder = 35 },
             new PropertyFieldOverride { DocumentTypeId = Invoice, PropertyFieldId = Sender,
-                Name = "Rechnungssteller", IsRecommended = true },
+                PropertyFieldName = "Rechnungssteller", IsRecommended = true },
             new PropertyFieldOverride { DocumentTypeId = Invoice, PropertyFieldId = Recipient,
-                Name = "Rechnungsempfänger" });
+                PropertyFieldName = "Rechnungsempfänger" });
 
         model.Entity<Property>().HasIndex(p => new { p.DocumentId, p.PropertyFieldId }).IsUnique();
-        model.Entity<Document>().Property(d => d.Modified).IsConcurrencyToken();
+        model.Entity<Document>().Property(d => d.DocumentModifiedTime).IsConcurrencyToken();
+
+        // Existing Date values use midnight UTC in a PostgreSQL timestamptz column.
+        model.Entity<PropertyValue>().Property(propertyValue => propertyValue.DateValue)
+            .HasConversion(new ValueConverter<DateOnly, DateTimeOffset>(
+                calendarDate => new DateTimeOffset(calendarDate, TimeOnly.MinValue, TimeSpan.Zero),
+                timestamp => DateOnly.FromDateTime(timestamp.UtcDateTime)));
     }
 
-    private static PropertyField Field(int id, int owner, string name, int order,
-        PropertyType type = PropertyType.Text, bool recommended = false) => new()
+    private static PropertyField CreatePropertyField(int propertyFieldId, int documentTypeId,
+        string propertyFieldName, int displayOrder, PropertyType propertyType = PropertyType.Text, bool recommended = false) => new()
     {
-        PropertyFieldId = id, DocumentTypeId = owner, Name = name,
-        DisplayOrder = order, PropertyType = type, IsRecommended = recommended
+        PropertyFieldId = propertyFieldId, DocumentTypeId = documentTypeId, PropertyFieldName = propertyFieldName,
+        DisplayOrder = displayOrder, PropertyType = propertyType, IsRecommended = recommended
     };
 }

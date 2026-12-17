@@ -1,8 +1,7 @@
-﻿namespace blazingdocs.Domain
-{
-    public record StoredFile(
-        FileId FileId,
-        RelativePath RelativePath,
-        OriginalFilename OriginalFilename,
-        FileDescription? Description) : File(OriginalFilename, Description);
-}
+namespace blazingdocs.Domain;
+
+public record StoredFile(
+    FileId FileId,
+    RelativePath RelativePath,
+    OriginalFilename OriginalFilename,
+    FileDescription? FileDescription) : StoredFileInfo(FileId, OriginalFilename, FileDescription);

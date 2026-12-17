@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 
 namespace blazingdocs.Domain;
 
 public interface IDateTimeProvider
 {
-    DateTime Now { get; }
+    DateTimeOffset Now { get; }
 
     DateOnly Today { get; }
 }

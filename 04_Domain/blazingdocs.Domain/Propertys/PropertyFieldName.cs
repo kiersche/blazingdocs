@@ -1,4 +1,3 @@
-﻿namespace blazingdocs.Domain.Propertys
-{
-    public record PropertyFieldName(string Value);
-}
+namespace blazingdocs.Domain.Propertys;
+
+public record PropertyFieldName(string Value);

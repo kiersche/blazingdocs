@@ -1,6 +1,3 @@
-﻿using System;
+namespace blazingdocs.Domain.DocumentTypes;
 
-namespace blazingdocs.Domain.DocumentTypes
-{
-    public record DocumentTypeId(DateTime Value);
-}
+public record DocumentTypeId(int Value);

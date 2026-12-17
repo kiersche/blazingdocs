@@ -1,9 +1,9 @@
-﻿namespace blazingdocs.Domain;
+namespace blazingdocs.Domain;
 
 public record StoredFileFactory(
     RelativePath RelativePath,
     OriginalFilename OriginalFilename,
-    FileDescription? Description)
+    FileDescription? FileDescription)
 {
-    public StoredFile ToStoredFile(FileId fileId) => new StoredFile(fileId, RelativePath, OriginalFilename, Description);
+    public StoredFile ToStoredFile(FileId fileId) => new StoredFile(fileId, RelativePath, OriginalFilename, FileDescription);
 }

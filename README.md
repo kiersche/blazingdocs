@@ -3,11 +3,18 @@ Awesome document management for the user who's got nothing else to do
 
 ## Lokale Entwicklung
 
-Die fünf C#-Projekte verwenden .NET 11. Im Hauptverzeichnis:
+Die fünf Produktivprojekte und das Architekturtestprojekt verwenden .NET 11.
+Im Hauptverzeichnis:
 
 ```powershell
 dotnet build blazingdocs.slnx -c Release
 ```
+
+Der Solution-Build führt die [Architekturtests](tests/blazingdocs.ArchitectureTests/ArchitectureTests.cs)
+automatisch aus. Sie prüfen unter anderem Schichtabhängigkeiten, die injizierten
+Controller-Dienste, Mapping-Methoden, implizite Konvertierungen und die Signaturen
+asynchroner Methoden. Dafür ist keine laufende Datenbank nötig. Der separate
+API-Test ist im Abschnitt „Posteingang“ beschrieben.
 
 ### PostgreSQL 19 mit Docker Compose
 
@@ -72,10 +79,17 @@ Schreibzugriffe pausieren. Sicherungen geschützt und getrennt vom Original aufb
 
 ### Posteingang
 
-Unter [localhost](http://127.0.0.1:5000) eine oder mehrere PDFs auswählen
-oder ablegen. Pro Datei entsteht ein Dokument. Die API prüft die PDF-Signatur,
-der Viewer verarbeitet die Datei. Die lokale Anwendung hat keine Anmeldung.
-Nur lokal betreiben und mit vertrauenswürdigen PDFs testen.
+Unter [localhost](http://127.0.0.1:5000) eine oder mehrere Dateien auswählen
+oder ablegen. Pro Datei entsteht ein Dokument. Leere Dateien werden abgelehnt.
+Bei `.pdf` prüft die API zusätzlich die PDF-Signatur. Nur PDFs haben eine
+Vorschau. Andere Dateien lassen sich herunterladen und mit Metadaten versehen.
+Die lokale Anwendung hat keine Anmeldung. Nur lokal betreiben und mit
+vertrauenswürdigen Dateien testen.
+
+`GET /api/documents/{documentId}/file` liefert die Datei als Download mit
+ihrem ursprünglichen Namen. Der MIME-Typ ergibt sich aus der Endung dieses
+Namens. Bei unbekannter oder fehlender Endung gilt `application/octet-stream`.
+Die Zuordnung anhand des Namens ist keine Prüfung des Dateiinhalts.
 
 „Speichern“ behält den Bearbeitungsstatus bei. „Fertig“ gibt auch ein Dokument
 ohne Metadaten frei. Unter „Alle Dokumente“ lässt es sich wieder in den
@@ -91,7 +105,8 @@ Die Anwendung bietet keine Schreib-API für Definitionen an.
 
 Der API-Test `node tests/inbox.mjs http://127.0.0.1:5182` erwartet einen
 separaten Testserver mit eigener migrierter Datenbank und eigenem Speicherpfad.
-Er legt zwei Beispiel-PDFs an und lässt sie zur manuellen Prüfung stehen.
+Er legt zwei Beispiel-PDFs sowie Dateien mit bekannter, unbekannter und
+fehlender Endung an und lässt sie zur manuellen Prüfung stehen.
 
 ### Frontend und Publish
 

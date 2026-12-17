@@ -1,56 +1,76 @@
-using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
-using blazingdocs.Repositories;
+using blazingdocs.ApplicationServices.Documents;
+using blazingdocs.Contracts.Documents;
+using blazingdocs.Domain;
+using blazingdocs.Domain.Documents;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace blazingdocs.UI.Server.Controllers;
 
 [ApiController]
 [Route("api/documents")]
-public class DocumentsController(DocumentInbox inbox) : ControllerBase
+public class DocumentsController(IInboxApplicationService inboxApplicationService) : ControllerBase
 {
+    private static readonly IContentTypeProvider ContentTypeProvider = new FileExtensionContentTypeProvider();
+
     [HttpGet]
-    public async Task<IActionResult> List() => Ok(await inbox.List());
+    public async Task<InboxResponseContract> GetInboxItemsAsync(CancellationToken cancellationToken) =>
+        InboxResponseContract.FromDomain(await inboxApplicationService.GetInboxItemsAsync(cancellationToken));
 
     [HttpGet("types")]
-    public async Task<IActionResult> Types() => Ok(await inbox.Types());
+    public async Task<DocumentTypesResponseContract> GetDocumentTypesAsync(CancellationToken cancellationToken) =>
+        DocumentTypesResponseContract.FromDomain(await inboxApplicationService.GetDocumentTypesAsync(cancellationToken));
 
-    [HttpGet("{id:int}")]
-    public async Task<IActionResult> Get(int id) =>
-        await inbox.Read(id) is { } edit ? Ok(edit) : NotFound();
+    [HttpGet("{documentId:int}")]
+    [ActionName(nameof(GetDocumentAsync))]
+    public async Task<ActionResult<DocumentResponseContract>> GetDocumentAsync(int documentId, CancellationToken cancellationToken)
+    {
+        var document = await inboxApplicationService.GetDocumentAsync(new(documentId), cancellationToken);
+        return document is null ? NotFound() : DocumentResponseContract.FromDomain(document);
+    }
 
     [HttpPost]
     [RequestSizeLimit(105_000_000)]
-    public async Task<IActionResult> Import(IFormFile file)
+    public async Task<ActionResult<ImportDocumentResponseContract>> ImportDocumentAsync(
+        [FromForm(Name = "file")] IFormFile uploadedFile, CancellationToken cancellationToken)
     {
         if (Request.Headers["Sec-Fetch-Site"] == "cross-site")
             return StatusCode(StatusCodes.Status403Forbidden);
-        var name = Path.GetFileName(file.FileName.Replace('\\', '/'));
-        await using var input = file.OpenReadStream();
-        var header = new byte[5];
-        if (string.IsNullOrWhiteSpace(name) || name.Contains('\0') || file.Length < header.Length)
-            return BadRequest("Ungültige PDF-Datei.");
-        await input.ReadExactlyAsync(header);
-        if (!header.AsSpan().SequenceEqual("%PDF-"u8))
-            return BadRequest("Die Datei hat keinen PDF-Kopf.");
-        input.Position = 0;
-        var id = await inbox.Import(input, name);
-        return CreatedAtAction(nameof(Get), new { id }, new { id });
+
+        var originalFilename = new OriginalFilename(Path.GetFileName(uploadedFile.FileName.Replace('\\', '/')));
+        await using var fileContent = uploadedFile.OpenReadStream();
+        try
+        {
+            var documentId = await inboxApplicationService.ImportDocumentAsync(
+                new DocumentFile(originalFilename, fileContent), cancellationToken);
+            return CreatedAtAction(nameof(GetDocumentAsync), new { documentId = documentId.Value },
+                ImportDocumentResponseContract.FromDomain(documentId));
+        }
+        catch (DocumentValidationException invalidDocument)
+        {
+            return BadRequest(invalidDocument.Message);
+        }
     }
 
-    [HttpGet("{id:int}/pdf")]
-    public async Task<IActionResult> Pdf(int id)
+    [HttpGet("{documentId:int}/file")]
+    public async Task<IActionResult> GetDocumentFileAsync(int documentId, CancellationToken cancellationToken)
     {
         try
         {
-            var stream = await inbox.Open(id);
-            if (stream == null) return NotFound();
-            Response.Headers.ContentDisposition = "attachment";
+            var documentFile = await inboxApplicationService.OpenDocumentFileAsync(new(documentId), cancellationToken);
+            if (documentFile is null) return NotFound();
+
+            var originalFilename = documentFile.OriginalFilename.Value;
+            if (!ContentTypeProvider.TryGetContentType(originalFilename, out var mimeType))
+                mimeType = "application/octet-stream";
+
+            Response.Headers.XContentTypeOptions = "nosniff";
             Response.Headers.CacheControl = "private, no-store";
-            return File(stream, "application/pdf", enableRangeProcessing: true);
+            return File(documentFile.FileContent, mimeType, originalFilename, enableRangeProcessing: true);
         }
         catch (IOException)
         {
@@ -58,18 +78,21 @@ public class DocumentsController(DocumentInbox inbox) : ControllerBase
         }
     }
 
-    [HttpPut("{id:int}")]
-    public async Task<IActionResult> Save(int id, DocumentEdit edit)
+    [HttpPut("{documentId:int}")]
+    public async Task<ActionResult<DocumentResponseContract>> UpdateDocumentMetadataAsync(
+        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken)
     {
         try
         {
-            return await inbox.Save(id, edit) is { } result ? Ok(result) : NotFound();
+            var savedDocument = await inboxApplicationService.UpdateDocumentMetadataAsync(
+                new(documentId), request.ToDomain(), cancellationToken);
+            return savedDocument is null ? NotFound() : DocumentResponseContract.FromDomain(savedDocument);
         }
-        catch (ArgumentException error)
+        catch (DocumentValidationException invalidMetadata)
         {
-            return BadRequest(error.Message);
+            return BadRequest(invalidMetadata.Message);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DocumentConflictException)
         {
             return Conflict("Das Dokument wurde inzwischen geändert. Bitte neu öffnen.");
         }

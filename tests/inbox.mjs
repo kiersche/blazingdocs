@@ -24,9 +24,10 @@ function pdf() {
   })
   return source + xref + 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + source.length + '\n%%EOF'
 }
-async function upload(data, status) {
+async function upload(data, status, originalFilename = 'Scan_001.pdf') {
   const body = new FormData()
-  body.append('file', new Blob([data], {type:'application/pdf'}), 'Scan_001.pdf')
+  // Deliberately use the same upload MIME type for every extension.
+  body.append('file', new Blob([data], {type:'application/pdf'}), originalFilename)
   const response = await fetch(base, {method:'POST', body})
   assert.equal(response.status, status)
   if (status === 201) return '/' + (await response.json()).id
@@ -36,10 +37,36 @@ const invoice = (await get('/types')).find(t => t.name === 'Rechnung')
 assert.deepEqual(invoice.ancestors, [1,2])
 assert.deepEqual(invoice.fields.map(f => f.id), [1,4,2,5,6,7,8,3])
 assert.equal(invoice.fields[2].name, 'Rechnungsdatum')
+assert.equal(invoice.fields[2].type, 'Date')
 assert.equal(invoice.fields.filter(f => f.isRecommended).length, 4)
 await upload('invalid', 400)
+await upload('', 400, 'empty.txt')
+await upload('bad', 400, 'Scan.PDF')
+for (const [filename, mimeType, content] of [
+  ['Brief.Entwurf.TXT', 'text/plain', 'Änderung'],
+  ['Daten.unbekannt', 'application/octet-stream', new Uint8Array([0, 255, 17])],
+  ['README', 'application/octet-stream', 'x']
+]) {
+  const documentPath = await upload(content, 201, filename)
+  const response = await fetch(base + documentPath + '/file')
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), mimeType)
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  assert.ok(response.headers.get('content-disposition').startsWith('attachment;'))
+  assert.ok(response.headers.get('content-disposition').includes(filename))
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), Buffer.from(content))
+}
 const path = await upload(pdf(), 201)
-assert.equal(await (await fetch(base + path + '/pdf')).text(), pdf())
+const importedDocument = (await get('')).find(document => '/' + document.id === path)
+assert.equal(importedDocument.filename, 'Scan_001.pdf')
+assert.match(importedDocument.created, /(?:Z|\+00:00)$/)
+const fileUrl = base + path + '/file'
+const originalFile = await fetch(fileUrl)
+assert.equal(originalFile.headers.get('content-type'), 'application/pdf')
+assert.equal(await originalFile.text(), pdf())
+const firstBytes = await fetch(fileUrl, {headers: {Range: 'bytes=0-4'}})
+assert.equal(firstBytes.status, 206)
+assert.equal(await firstBytes.text(), '%PDF-')
 const initial = await get(path)
 assert.equal(initial.typeId, 1)
 assert.equal(initial.reviewed, false)
@@ -49,8 +76,13 @@ const put = async (data, status = 200) => {
   if (status === 200) return result.json()
 }
 await put({...initial, values:{7:'42'}}, 400)
+await put({...initial, typeId:9999}, 400)
+await put({...initial, values:{1:'bad\0title'}}, 400)
+await put({...initial, typeId:3, values:{7:'-79228162514264337593543950335'}}, 400)
 await put({...initial, typeId:3, values:{7:'xyz'}}, 400)
+await put({...initial, typeId:3, values:{2:'2026-02-29'}}, 400)
 const saved = await put({...initial, typeId:3, values:{1:'Test',2:'2026-12-16',7:'49,85'}})
+assert.equal(saved.values[2], '2026-12-16')
 assert.equal(saved.values[7], '49.85')
 assert.deepEqual(await get(path), saved)
 await put(initial, 409)
@@ -58,7 +90,13 @@ await put({...saved, typeId:1, values:{}}, 400)
 const done = await put({...saved, reviewed:true, values:{1:'Test'}})
 assert.equal(done.reviewed, true)
 assert.deepEqual((await get(path)).values, {1:'Test'})
-await put({...done, reviewed:false})
+const reviewedAt = (await get('')).find(document => '/' + document.id === path).reviewedAt
+assert.ok(reviewedAt)
+const renamed = await put({...done, values:{1:' Neuer Titel '}})
+assert.equal(renamed.values[1], 'Neuer Titel')
+assert.equal((await get('')).find(document => '/' + document.id === path).reviewedAt, reviewedAt)
+assert.equal(await (await fetch(fileUrl)).text(), pdf())
+await put({...renamed, reviewed:false})
 assert.equal((await get('')).find(d => '/' + d.id === path).reviewedAt, null)
 await upload(pdf(), 201)
 console.log('Inbox smoke test passed')

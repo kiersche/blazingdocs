@@ -1,0 +1,39 @@
+using System.Linq;
+using System.Text.Json.Serialization;
+using blazingdocs.Domain.DocumentTypes;
+
+namespace blazingdocs.Contracts.Documents;
+
+public sealed class DocumentTypeContract
+{
+    [JsonPropertyName("id")]
+    public required int DocumentTypeId { get; init; }
+
+    [JsonPropertyName("name")]
+    public required string DocumentTypeName { get; init; }
+
+    [JsonPropertyName("parentId")]
+    public int? ParentDocumentTypeId { get; init; }
+
+    [JsonPropertyName("ancestors")]
+    public required int[] AncestorDocumentTypeIds { get; init; }
+
+    [JsonPropertyName("fields")]
+    public required PropertyFieldContract[] PropertyFields { get; init; }
+
+    public DocumentTypeDefinition ToDomain() => new(
+        new(DocumentTypeId),
+        new(DocumentTypeName),
+        ParentDocumentTypeId is null ? null : new(ParentDocumentTypeId.Value),
+        AncestorDocumentTypeIds.Select(documentTypeId => new DocumentTypeId(documentTypeId)).ToArray(),
+        PropertyFields.Select(field => field.ToDomain()).ToArray());
+
+    public static DocumentTypeContract FromDomain(DocumentTypeDefinition documentTypeDefinition) => new()
+    {
+        DocumentTypeId = documentTypeDefinition.DocumentTypeId.Value,
+        DocumentTypeName = documentTypeDefinition.DocumentTypeName.Value,
+        ParentDocumentTypeId = documentTypeDefinition.ParentDocumentTypeId?.Value,
+        AncestorDocumentTypeIds = documentTypeDefinition.AncestorDocumentTypeIds.Select(documentTypeId => documentTypeId.Value).ToArray(),
+        PropertyFields = documentTypeDefinition.PropertyFields.Select(PropertyFieldContract.FromDomain).ToArray()
+    };
+}

@@ -35,8 +35,9 @@ Die einzige Basis-Dokumentart „Dokument“ soll als Seed-Datensatz mitgeliefer
 werden. Auch Administratoren dürfen sie und ihre Felddefinitionen vorerst
 weder ändern noch löschen oder verschieben. Dokumente können dauerhaft dieser
 Art angehören. Sie bietet drei optionale, für den Code stabil identifizierbare
-Felder an – Titel, Dokumentdatum und Notizen. Die Zeitstempel `Created` und
-`Modified` setzt das System direkt am `Document`.
+Felder an – Titel, Dokumentdatum und Notizen. Das Dokumentdatum ist ein
+Kalendertag ohne Uhrzeit oder Zeitzone. Die Zeitpunkte `DocumentCreatedTime`
+und `DocumentModifiedTime` setzt das System direkt am `Document`.
 
 Für den Titel soll die Oberfläche einen editierbaren Vorschlag anbieten.
 Vorrang hat auslesbarer Dokumenttext einschließlich OCR-Text. Fehlt ein
@@ -64,7 +65,7 @@ Dokumente sollen sich auch stapelweise ohne manuelle Metadaten erfassen lassen.
 Im Posteingang sollen sie zur späteren Bearbeitung leicht auffindbar sein.
 Nutzer sollen ein Dokument auch unverändert als abgearbeitet bestätigen können.
 Leere empfohlene Felder verhindern die Freigabe nicht. Eingegebene Werte
-müssen zum Datentyp passen. Ohne Freigabezeitpunkt (`ReviewedAt`) befindet sich
+müssen zum Datentyp passen. Ohne Freigabezeitpunkt (`DocumentReviewedTime`) befindet sich
 ein Dokument im Posteingang. Speichern allein ändert daran nichts. Eine Freigabe
 lässt sich zurücknehmen. Später soll dieselbe Metadatenerfassung auch direkt beim
 Upload mit optionaler sofortiger Freigabe verfügbar sein.
@@ -97,7 +98,8 @@ gleichzeitig anzeigen lassen und unterschiedlich viel Platz einnehmen können.
 
 - Das Backend verwendet C# mit .NET 11 und EF Core 11.
 - Das Browser-Frontend verwendet React mit Vite und TypeScript. Der erste
-  Durchstich umfasst PDF-Import, Posteingang, Vorschau und Metadatenerfassung.
+  Durchstich umfasst Dateiimport, Posteingang, PDF-Vorschau und Metadatenerfassung.
+  Dateien anderer Formate können heruntergeladen werden.
 - PostgreSQL mit Npgsql ist die gewählte relationale Datenbank. Das offizielle
   Image unterstützt auch ARM64 für den Raspberry Pi. Die integrierte Volltextsuche
   ist eine Option für OCR-Texte. Lokal läuft PostgreSQL 19 über Docker Compose

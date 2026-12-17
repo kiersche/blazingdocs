@@ -1,16 +1,9 @@
-﻿using blazingdocs.Domain.Propertys;
-using blazingdocs.Domain.Documents;
-using System.Collections.Generic;
+using blazingdocs.Domain.Propertys;
 
-namespace blazingdocs.Domain.DocumentTypes
-{
-    public record DocumentType(
-        DocumentTypeId DocumentTypeId,
-        DocumentTypeName Name,
+namespace blazingdocs.Domain.DocumentTypes;
 
-        ICollection<PropertyField> PropertyFields,
-
-        DocumentType? Parent,
-        IEnumerable<DocumentType> Children,
-        IEnumerable<Document> Documents);
-}
+public record DocumentType(
+    DocumentTypeId DocumentTypeId,
+    DocumentTypeName DocumentTypeName,
+    DocumentTypeId? ParentDocumentTypeId,
+    PropertyField[] PropertyFields);

@@ -1,4 +1,3 @@
-﻿namespace blazingdocs.Domain
-{
-    public record FileId(int Value);
-}
+namespace blazingdocs.Domain;
+
+public record FileId(int Value);

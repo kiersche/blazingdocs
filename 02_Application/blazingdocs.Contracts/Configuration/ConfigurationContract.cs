@@ -1,7 +1,16 @@
-﻿namespace blazingdocs.Contracts
+using blazingdocs.Domain;
+
+namespace blazingdocs.Contracts;
+
+public sealed class ConfigurationContract
 {
-    public class ConfigurationContract
+    public required string StorageRootPath { get; init; }
+
+    public Domain.Configuration ToDomain() => new(
+        new(StorageRootPath));
+
+    public static ConfigurationContract FromDomain(Domain.Configuration configuration) => new()
     {
-        public string StorageRootPath { get; set; } = null!;
-    }
+        StorageRootPath = configuration.StorageRootPath.Value
+    };
 }

@@ -1,12 +1,11 @@
-﻿using blazingdocs.Domain;
 using System;
+using blazingdocs.Domain;
 
-namespace blazingdocs.ApplicationServices
+namespace blazingdocs.ApplicationServices;
+
+internal class DateTimeProvider : IDateTimeProvider
 {
-    internal class DateTimeProvider : IDateTimeProvider
-    {
-        public DateTime Now => DateTime.Now;
+    public DateTimeOffset Now => DateTimeOffset.UtcNow;
 
-        public DateOnly Today => DateOnly.FromDateTime(Now);
-    }
+    public DateOnly Today => DateOnly.FromDateTime(Now.LocalDateTime);
 }

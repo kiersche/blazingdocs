@@ -1,9 +1,8 @@
-﻿namespace blazingdocs.Domain.Propertys
-{
-    public enum PropertyType { Text, Number, Float, Money, Date, DateTime }
+namespace blazingdocs.Domain.Propertys;
 
-    public record PropertyField(
-        PropertyFieldId PropertyFieldId,
-        PropertyFieldName Name,
-        PropertyType PropertyType);
-}
+public record PropertyField(
+    PropertyFieldId PropertyFieldId,
+    PropertyFieldName PropertyFieldName,
+    PropertyType PropertyType,
+    PropertyFieldRecommendation IsRecommended,
+    PropertyFieldDisplayOrder DisplayOrder);

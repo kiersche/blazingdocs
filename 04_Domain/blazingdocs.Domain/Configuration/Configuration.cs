@@ -1,5 +1,4 @@
-﻿namespace blazingdocs.Domain
-{
-    public record Configuration(
-        StorageRootPath StorageRootPath);
-}
+namespace blazingdocs.Domain;
+
+public record Configuration(
+    StorageRootPath StorageRootPath);

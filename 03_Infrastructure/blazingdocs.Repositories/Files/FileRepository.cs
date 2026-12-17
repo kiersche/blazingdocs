@@ -2,6 +2,7 @@ using blazingdocs.Domain;
 using Microsoft.Extensions.Options;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace blazingdocs.Repositories.Files;
@@ -17,29 +18,35 @@ internal class FileRepository : IFileRepository
         this.dateTimeProvider = dateTimeProvider;
     }
 
-    public async Task<RelativePath> StoreFile(Stream file)
+    public async Task<RelativePath> StoreFileAsync(Stream fileContent, CancellationToken cancellationToken)
     {
-        string directory = dateTimeProvider.Today.ToString("yyyy'/'MM'/'dd", CultureInfo.InvariantCulture);
+        string storageDirectory = dateTimeProvider.Today.ToString("yyyy'/'MM'/'dd", CultureInfo.InvariantCulture);
         RelativePath relativePath;
-        string destination;
+        string targetFilePath;
         do
         {
-            relativePath = new RelativePath($"{directory}/{Path.GetRandomFileName()}");
-            destination = storage.Resolve(relativePath);
-        } while (System.IO.File.Exists(destination));
+            relativePath = new RelativePath($"{storageDirectory}/{Path.GetRandomFileName()}");
+            targetFilePath = storage.ResolveStoragePath(relativePath);
+        } while (System.IO.File.Exists(targetFilePath));
 
-        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-        var output = new FileStream(destination, FileMode.CreateNew);
+        Directory.CreateDirectory(Path.GetDirectoryName(targetFilePath)!);
+        var targetFileStream = new FileStream(targetFilePath, FileMode.CreateNew);
         try
         {
-            await using (output)
-                await file.CopyToAsync(output);
+            await using (targetFileStream)
+                await fileContent.CopyToAsync(targetFileStream, cancellationToken);
         }
         catch
         {
-            System.IO.File.Delete(destination);
+            System.IO.File.Delete(targetFilePath);
             throw;
         }
         return relativePath;
     }
+
+    public Stream OpenFile(RelativePath relativePath) =>
+        System.IO.File.OpenRead(storage.ResolveStoragePath(relativePath));
+
+    public void DeleteFile(RelativePath relativePath) =>
+        System.IO.File.Delete(storage.ResolveStoragePath(relativePath));
 }

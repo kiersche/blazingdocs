@@ -11,7 +11,7 @@ export async function api<T>(path = '', options?: RequestInit): Promise<T> {
   const response = await fetch('/api/documents' + path, options)
   if (!response.ok) {
     const message = await response.text()
-    throw new Error(response.status === 413 ? 'PDF zu groß.' :
+    throw new Error(response.status === 413 ? 'Datei zu groß.' :
       message.length < 240 && !message.startsWith('{') && message || 'Anfrage fehlgeschlagen (' + response.status + ').')
   }
   return response.json()
@@ -22,7 +22,7 @@ export const date = (value: string) => new Date(value).toLocaleString('de-DE', {
 })
 
 export function suggestion(item: Item) {
-  const name = item.filename.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim()
+  const name = item.filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim()
   return /\p{L}{3}/u.test(name) && !/^(?:img|dsc|scan(?:ner)?|pdf|doc(?:ument)?)[\d\s.]*$|^[0-9a-f ]{16,}$/i.test(name)
     ? name : 'Neues Dokument - ' + date(item.created)
 }

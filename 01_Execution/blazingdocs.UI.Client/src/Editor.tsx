@@ -59,7 +59,7 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
       <button disabled={busy} onClick={() => { if (!dirty || confirm('Ungespeicherte Änderungen verwerfen?')) close() }}>
         <ArrowLeft/> Übersicht</button>
       <strong>{item.filename}</strong>
-      <button onClick={() => setHidden(!hidden)} aria-pressed={!hidden}><PanelRight/>{hidden ? 'Details' : 'PDF'}</button>
+      <button onClick={() => setHidden(!hidden)} aria-pressed={!hidden}><PanelRight/>{hidden ? 'Details' : 'Datei'}</button>
     </header>
     <div className={'split' + (hidden ? ' reading' : '')} style={{gridTemplateColumns: hidden ? '1fr' : 'minmax(0, 1fr) 12px max(330px, ' + size + '%)'}}>
       <Viewer item={item} suggest={suggest}/>

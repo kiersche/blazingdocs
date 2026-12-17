@@ -1,15 +1,45 @@
-﻿using System;
+using System;
+using System.Globalization;
+using blazingdocs.Domain.Documents;
 
-namespace blazingdocs.Domain.Propertys
+namespace blazingdocs.Domain.Propertys;
+
+public record PropertyValue(
+    PropertyValueId? PropertyValueId,
+    PropertyText? TextValue = null,
+    PropertyNumber? NumberValue = null,
+    PropertyFloat? FloatValue = null,
+    PropertyMoney? MoneyValue = null,
+    PropertyDate? DateValue = null,
+    PropertyTimestamp? DateTimeValue = null)
 {
-    public record PropertyValue(
-        PropertyValueId PropertyValueId,
-        Property Property,
-        //PropertyType { Text, Number, Float, Money, Date, DateTime }
-        string? TextValue,
-        int? NumberValue,
-        float? FloatValue,
-        decimal? MoneyValue,
-        DateTime? DateValue,
-        DateTime? DateTimeValue);
+    public static PropertyValue ParsePropertyValue(
+        PropertyField propertyField, PropertyFieldInput fieldInput, PropertyValueId? propertyValueId)
+    {
+        var inputText = fieldInput.Value.Trim();
+        var culture = CultureInfo.InvariantCulture;
+        switch (propertyField.PropertyType)
+        {
+            case PropertyType.Text when !inputText.Contains('\0'):
+                return new(propertyValueId, TextValue: new(inputText));
+            case PropertyType.Date when DateOnly.TryParseExact(inputText, "yyyy-MM-dd",
+                culture, DateTimeStyles.None, out var calendarDate):
+                return new(propertyValueId, DateValue: new(calendarDate));
+            case PropertyType.Money when decimal.TryParse(inputText.Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, culture, out var amount)
+                && amount is > -1000000000000000m and < 1000000000000000m && decimal.Round(amount, 4) == amount:
+                return new(propertyValueId, MoneyValue: new(amount));
+            default:
+                throw new DocumentValidationException($"Ungültiger Wert für „{propertyField.PropertyFieldName.Value}“.");
+        }
+    }
+
+    public PropertyFieldInput ToFieldInput() => new(
+        TextValue?.Value
+        ?? DateValue?.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        ?? MoneyValue?.Value.ToString("0.00##", CultureInfo.InvariantCulture)
+        ?? NumberValue?.Value.ToString(CultureInfo.InvariantCulture)
+        ?? FloatValue?.Value.ToString(CultureInfo.InvariantCulture)
+        ?? DateTimeValue?.Value.ToString("O", CultureInfo.InvariantCulture)
+        ?? "");
 }

@@ -1,4 +1,3 @@
-﻿namespace blazingdocs.Domain
-{
-    public record StorageRootPath(string Value);
-}
+namespace blazingdocs.Domain;
+
+public record StorageRootPath(string Value);

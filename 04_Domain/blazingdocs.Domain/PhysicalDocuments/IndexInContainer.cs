@@ -1,4 +1,3 @@
-﻿namespace blazingdocs.Domain.PhysicalDocuments
-{
-    public record IndexInContainer(int Value);
-}
+namespace blazingdocs.Domain.PhysicalDocuments;
+
+public record IndexInContainer(int Value);

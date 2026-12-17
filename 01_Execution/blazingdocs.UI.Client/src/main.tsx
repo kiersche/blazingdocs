@@ -90,11 +90,11 @@ function App() {
       <header>
         <div className="search"><Search/><input type="search" aria-label="Dokumente suchen"
           placeholder="Titel, Dateiname oder Dokumentart suchen" value={query} onChange={e => search(e.target.value)}/></div>
-        <input hidden ref={input} type="file" multiple accept="application/pdf,.pdf" onChange={e => {
+        <input hidden ref={input} type="file" multiple onChange={e => {
           if (e.target.files) void upload(e.target.files)
           e.target.value = ''
         }}/>
-        <button className="primary" disabled={!!status} onClick={() => input.current?.click()}><Upload/>PDFs hochladen</button>
+        <button className="primary" disabled={!!status} onClick={() => input.current?.click()}><Upload/>Dateien hochladen</button>
       </header>
       <section className="overview">
         <div className="heading">
@@ -116,11 +116,11 @@ function App() {
           <div className="empty">
             <div className="art" aria-hidden="true"><i/><i/><i><FileText/></i><b><CloudUpload/></b></div>
             <h2>{items.length ? 'Alles abgearbeitet' : 'Dein erstes Dokument'}</h2>
-            <p>Ziehe eine oder mehrere PDFs hierher.<br/>Die Details kannst du später ergänzen.</p>
+            <p>Ziehe eine oder mehrere Dateien hierher.<br/>Die Details kannst du später ergänzen.</p>
             <button onClick={() => input.current?.click()}>Dateien auswählen</button>
           </div>}
       </section>
-      {drag && <div className="drop"><CloudUpload/>PDFs hier ablegen</div>}
+      {drag && <div className="drop"><CloudUpload/>Dateien hier ablegen</div>}
     </div>
   </main>
 }

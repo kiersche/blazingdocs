@@ -1,9 +1,21 @@
-﻿namespace blazingdocs.Contracts.Files
-{
-    public class FileContract
-    {
-        public string OriginalFilename { get; set; } = null!;
+using System.Text.Json.Serialization;
 
-        public string? Description { get; set; }
-    }
+namespace blazingdocs.Contracts.Files;
+
+public sealed class FileContract
+{
+    public required string OriginalFilename { get; init; }
+
+    [JsonPropertyName("description")]
+    public string? FileDescription { get; init; }
+
+    public Domain.File ToDomain() => new(
+        new(OriginalFilename),
+        FileDescription is null ? null : new(FileDescription));
+
+    public static FileContract FromDomain(Domain.File file) => new()
+    {
+        OriginalFilename = file.OriginalFilename.Value,
+        FileDescription = file.FileDescription?.Value
+    };
 }

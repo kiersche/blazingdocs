@@ -8,12 +8,22 @@ import type { Item } from './api'
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
 export function Viewer({item, suggest}: {item: Item, suggest: (text: string) => void}) {
+  const url = '/api/documents/' + item.id + '/file'
+  if (!/\.pdf$/i.test(item.filename)) {
+    return <section className="viewer empty" aria-label="Dokumentdatei">
+      <p>Für diesen Dateityp ist keine Vorschau verfügbar.</p>
+      <a download={item.filename} href={url}><Download/>Datei herunterladen</a>
+    </section>
+  }
+  return <PdfViewer url={url} item={item} suggest={suggest}/>
+}
+
+function PdfViewer({url, item, suggest}: {url: string, item: Item, suggest: (text: string) => void}) {
   const frame = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(600)
   const [pages, setPages] = useState(0)
   const [page, setPage] = useState(1)
   const [zoom, setZoom] = useState(1)
-  const url = '/api/documents/' + item.id + '/pdf'
 
   useEffect(() => {
     const element = frame.current!

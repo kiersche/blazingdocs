@@ -1,4 +1,3 @@
-﻿namespace blazingdocs.Domain
-{
-    public record FileDescription(string Value);
-}
+namespace blazingdocs.Domain;
+
+public record FileDescription(string Value);
