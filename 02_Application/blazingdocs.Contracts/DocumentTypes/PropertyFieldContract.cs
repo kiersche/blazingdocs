@@ -19,19 +19,25 @@ public sealed class PropertyFieldContract
 
     public required int DisplayOrder { get; init; }
 
-    public PropertyField ToDomain() => new(
+    public PropertyField ToDomain()
+    {
+        return new(
         new(PropertyFieldId),
         new(PropertyFieldName),
         Enum.Parse<Domain.Propertys.PropertyType>(PropertyType),
         new(IsRecommended),
         new(DisplayOrder));
+    }
 
-    public static PropertyFieldContract FromDomain(PropertyField propertyField) => new()
+    public static PropertyFieldContract FromDomain(PropertyField propertyField)
     {
-        PropertyFieldId = propertyField.PropertyFieldId.Value,
-        PropertyFieldName = propertyField.PropertyFieldName.Value,
-        PropertyType = propertyField.PropertyType.ToString(),
-        IsRecommended = propertyField.IsRecommended.Value,
-        DisplayOrder = propertyField.DisplayOrder.Value
-    };
+        return new()
+        {
+            PropertyFieldId = propertyField.PropertyFieldId.Value,
+            PropertyFieldName = propertyField.PropertyFieldName.Value,
+            PropertyType = propertyField.PropertyType.ToString(),
+            IsRecommended = propertyField.IsRecommended.Value,
+            DisplayOrder = propertyField.DisplayOrder.Value
+        };
+    }
 }

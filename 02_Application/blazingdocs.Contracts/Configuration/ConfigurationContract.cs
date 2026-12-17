@@ -6,11 +6,17 @@ public sealed class ConfigurationContract
 {
     public required string StorageRootPath { get; init; }
 
-    public Domain.Configuration ToDomain() => new(
-        new(StorageRootPath));
-
-    public static ConfigurationContract FromDomain(Domain.Configuration configuration) => new()
+    public Domain.Configuration ToDomain()
     {
-        StorageRootPath = configuration.StorageRootPath.Value
-    };
+        return new(
+        new(StorageRootPath));
+    }
+
+    public static ConfigurationContract FromDomain(Domain.Configuration configuration)
+    {
+        return new()
+        {
+            StorageRootPath = configuration.StorageRootPath.Value
+        };
+    }
 }

@@ -28,6 +28,12 @@ Projektdateien. Build, Start und lokale Konfiguration sind in der [README.md](RE
 
 - Pro Datei genau ein Typ mit gleichnamiger Datei und file-scoped Namespace.
   Historische EF-Migrationen und generierten Code unverändert lassen.
+- Methoden auch bei nur einer Anweisung mit geschweiften Klammern schreiben.
+  Keine Methodenkörper mit `=>`. Lambdas und Properties bleiben davon unberührt.
+- Variablen möglichst mit explizitem Typ deklarieren, auch bei `foreach`,
+  `out` und Dekonstruktionen. `var` nur verwenden, wenn der Typ nicht benennbar
+  ist. Bei eindeutigem Zieltyp `TypeName variableName = new();` verwenden,
+  auch mit Konstruktorargumenten entsprechend `new(...)`.
 - Controller rufen Anwendungsfälle ausschließlich über Application Services auf.
   Für instanziierbare Dienste jeweils ein eigenes Interface in separater Datei
   definieren und per DI das Interface verwenden. Das gilt auch für Provider und

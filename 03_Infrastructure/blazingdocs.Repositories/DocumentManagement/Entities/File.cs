@@ -24,19 +24,25 @@ public class File
         };
     }
 
-    public Domain.StoredFile ToDomain() => new(
+    public Domain.StoredFile ToDomain()
+    {
+        return new(
         new(FileId),
         new(RelativePath),
         new(OriginalFilename),
         FileDescription is { } fileDescription ? new(fileDescription) : null);
+    }
 
     public static File FromDomain(Domain.StoredFile storedFile,
-        Domain.Documents.DocumentId? documentId = null) => new()
+        Domain.Documents.DocumentId? documentId = null)
     {
-        DocumentId = documentId?.Value,
-        FileId = storedFile.FileId.Value,
-        RelativePath = storedFile.RelativePath.Value,
-        OriginalFilename = storedFile.OriginalFilename.Value,
-        FileDescription = storedFile.FileDescription?.Value
-    };
+        return new()
+        {
+            DocumentId = documentId?.Value,
+            FileId = storedFile.FileId.Value,
+            RelativePath = storedFile.RelativePath.Value,
+            OriginalFilename = storedFile.OriginalFilename.Value,
+            FileDescription = storedFile.FileDescription?.Value
+        };
+    }
 }

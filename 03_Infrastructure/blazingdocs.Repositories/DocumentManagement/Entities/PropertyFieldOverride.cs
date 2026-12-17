@@ -11,19 +11,25 @@ public class PropertyFieldOverride
     public bool? IsRecommended { get; set; }
     public int? DisplayOrder { get; set; }
 
-    public Domain.Propertys.PropertyFieldOverride ToDomain() => new(
+    public Domain.Propertys.PropertyFieldOverride ToDomain()
+    {
+        return new(
         new(DocumentTypeId),
         new(PropertyFieldId),
         PropertyFieldName is { } propertyFieldName ? new(propertyFieldName) : null,
         IsRecommended is { } isRecommended ? new(isRecommended) : null,
         DisplayOrder is { } displayOrder ? new(displayOrder) : null);
+    }
 
-    public static PropertyFieldOverride FromDomain(Domain.Propertys.PropertyFieldOverride propertyFieldOverride) => new()
+    public static PropertyFieldOverride FromDomain(Domain.Propertys.PropertyFieldOverride propertyFieldOverride)
     {
-        DocumentTypeId = propertyFieldOverride.DocumentTypeId.Value,
-        PropertyFieldId = propertyFieldOverride.PropertyFieldId.Value,
-        PropertyFieldName = propertyFieldOverride.PropertyFieldName?.Value,
-        IsRecommended = propertyFieldOverride.IsRecommended?.Value,
-        DisplayOrder = propertyFieldOverride.DisplayOrder?.Value
-    };
+        return new()
+        {
+            DocumentTypeId = propertyFieldOverride.DocumentTypeId.Value,
+            PropertyFieldId = propertyFieldOverride.PropertyFieldId.Value,
+            PropertyFieldName = propertyFieldOverride.PropertyFieldName?.Value,
+            IsRecommended = propertyFieldOverride.IsRecommended?.Value,
+            DisplayOrder = propertyFieldOverride.DisplayOrder?.Value
+        };
+    }
 }

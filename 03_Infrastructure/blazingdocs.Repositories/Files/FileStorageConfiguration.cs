@@ -15,7 +15,7 @@ public class FileStorageConfiguration
         foreach (string segment in relativePath.Value.Split('/'))
         {
             currentPath = Path.Combine(currentPath, segment);
-            var attributes = new FileInfo(currentPath).Attributes;
+            FileAttributes attributes = new FileInfo(currentPath).Attributes;
             if (attributes != (FileAttributes)(-1) && attributes.HasFlag(FileAttributes.ReparsePoint))
             {
                 throw new IOException($"Storage path contains a filesystem link: {currentPath}");

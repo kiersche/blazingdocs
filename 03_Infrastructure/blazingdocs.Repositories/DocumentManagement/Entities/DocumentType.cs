@@ -19,18 +19,24 @@ public class DocumentType
 
     public ICollection<Document> Documents { get; set; } = [];
 
-    public Domain.DocumentTypes.DocumentType ToDomain() => new(
+    public Domain.DocumentTypes.DocumentType ToDomain()
+    {
+        return new(
         new(DocumentTypeId),
         new(DocumentTypeName),
         ParentDocumentTypeId is { } parentDocumentTypeId ? new(parentDocumentTypeId) : null,
         PropertyFields.Select(field => field.ToDomain()).ToArray());
+    }
 
-    public static DocumentType FromDomain(Domain.DocumentTypes.DocumentType documentType) => new()
+    public static DocumentType FromDomain(Domain.DocumentTypes.DocumentType documentType)
     {
-        DocumentTypeId = documentType.DocumentTypeId.Value,
-        DocumentTypeName = documentType.DocumentTypeName.Value,
-        ParentDocumentTypeId = documentType.ParentDocumentTypeId?.Value,
-        PropertyFields = documentType.PropertyFields.Select(field =>
-            PropertyField.FromDomain(field, documentType.DocumentTypeId)).ToList()
-    };
+        return new()
+        {
+            DocumentTypeId = documentType.DocumentTypeId.Value,
+            DocumentTypeName = documentType.DocumentTypeName.Value,
+            ParentDocumentTypeId = documentType.ParentDocumentTypeId?.Value,
+            PropertyFields = documentType.PropertyFields.Select(field =>
+                PropertyField.FromDomain(field, documentType.DocumentTypeId)).ToList()
+        };
+    }
 }

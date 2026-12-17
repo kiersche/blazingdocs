@@ -9,13 +9,19 @@ public sealed class FileContract
     [JsonPropertyName("description")]
     public string? FileDescription { get; init; }
 
-    public Domain.File ToDomain() => new(
+    public Domain.File ToDomain()
+    {
+        return new(
         new(OriginalFilename),
         FileDescription is null ? null : new(FileDescription));
+    }
 
-    public static FileContract FromDomain(Domain.File file) => new()
+    public static FileContract FromDomain(Domain.File file)
     {
-        OriginalFilename = file.OriginalFilename.Value,
-        FileDescription = file.FileDescription?.Value
-    };
+        return new()
+        {
+            OriginalFilename = file.OriginalFilename.Value,
+            FileDescription = file.FileDescription?.Value
+        };
+    }
 }

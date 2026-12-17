@@ -27,7 +27,9 @@ public sealed class DocumentListItemContract
     [JsonPropertyName("reviewedAt")]
     public DateTimeOffset? DocumentReviewedTime { get; init; }
 
-    public DocumentListItem ToDomain() => new(
+    public DocumentListItem ToDomain()
+    {
+        return new(
         new(DocumentId),
         new(DocumentTypeId),
         new(OriginalFilename),
@@ -35,15 +37,19 @@ public sealed class DocumentListItemContract
         new(DocumentCreatedTime),
         new(DocumentModifiedTime),
         DocumentReviewedTime is null ? null : new(DocumentReviewedTime.Value));
+    }
 
-    public static DocumentListItemContract FromDomain(DocumentListItem documentListItem) => new()
+    public static DocumentListItemContract FromDomain(DocumentListItem documentListItem)
     {
-        DocumentId = documentListItem.DocumentId.Value,
-        DocumentTypeId = documentListItem.DocumentTypeId.Value,
-        OriginalFilename = documentListItem.OriginalFilename.Value,
-        DocumentTitle = documentListItem.DocumentTitle?.Value,
-        DocumentCreatedTime = documentListItem.DocumentCreatedTime.Value,
-        DocumentModifiedTime = documentListItem.DocumentModifiedTime.Value,
-        DocumentReviewedTime = documentListItem.DocumentReviewedTime?.Value
-    };
+        return new()
+        {
+            DocumentId = documentListItem.DocumentId.Value,
+            DocumentTypeId = documentListItem.DocumentTypeId.Value,
+            OriginalFilename = documentListItem.OriginalFilename.Value,
+            DocumentTitle = documentListItem.DocumentTitle?.Value,
+            DocumentCreatedTime = documentListItem.DocumentCreatedTime.Value,
+            DocumentModifiedTime = documentListItem.DocumentModifiedTime.Value,
+            DocumentReviewedTime = documentListItem.DocumentReviewedTime?.Value
+        };
+    }
 }

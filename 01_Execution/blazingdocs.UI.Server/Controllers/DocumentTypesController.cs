@@ -11,7 +11,9 @@ namespace blazingdocs.UI.Server.Controllers;
 public class DocumentTypesController(IDocumentTypeApplicationService documentTypeApplicationService) : ControllerBase
 {
     [HttpGet]
-    public async Task<DocumentTypesResponseContract> GetDocumentTypesAsync(CancellationToken cancellationToken) =>
-        DocumentTypesResponseContract.FromDomain(
+    public async Task<DocumentTypesResponseContract> GetDocumentTypesAsync(CancellationToken cancellationToken)
+    {
+        return DocumentTypesResponseContract.FromDomain(
             await documentTypeApplicationService.GetDocumentTypesAsync(cancellationToken));
+    }
 }

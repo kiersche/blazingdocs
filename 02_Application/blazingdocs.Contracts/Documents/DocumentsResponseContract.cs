@@ -6,8 +6,13 @@ namespace blazingdocs.Contracts.Documents;
 
 public sealed class DocumentsResponseContract : List<DocumentListItemContract>
 {
-    public DocumentListItem[] ToDomain() => this.Select(item => item.ToDomain()).ToArray();
+    public DocumentListItem[] ToDomain()
+    {
+        return this.Select(item => item.ToDomain()).ToArray();
+    }
 
-    public static DocumentsResponseContract FromDomain(IEnumerable<DocumentListItem> documentListItems) =>
-        [.. documentListItems.Select(DocumentListItemContract.FromDomain)];
+    public static DocumentsResponseContract FromDomain(IEnumerable<DocumentListItem> documentListItems)
+    {
+        return [.. documentListItems.Select(DocumentListItemContract.FromDomain)];
+    }
 }

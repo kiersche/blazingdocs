@@ -9,10 +9,16 @@ public sealed class DocumentReviewRequestContract
     [JsonPropertyName("modified")]
     public required DateTimeOffset DocumentModifiedTime { get; init; }
 
-    public DocumentModifiedTime ToDomain() => new(DocumentModifiedTime);
-
-    public static DocumentReviewRequestContract FromDomain(DocumentModifiedTime expectedModifiedTime) => new()
+    public DocumentModifiedTime ToDomain()
     {
-        DocumentModifiedTime = expectedModifiedTime.Value
-    };
+        return new(DocumentModifiedTime);
+    }
+
+    public static DocumentReviewRequestContract FromDomain(DocumentModifiedTime expectedModifiedTime)
+    {
+        return new()
+        {
+            DocumentModifiedTime = expectedModifiedTime.Value
+        };
+    }
 }

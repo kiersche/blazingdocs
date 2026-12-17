@@ -1,6 +1,7 @@
 using System;
 using blazingdocs.Domain.Propertys;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace blazingdocs.core.Model;
@@ -14,7 +15,7 @@ internal static class DocumentSchema
 
     public static void ConfigureDocumentSchema(ModelBuilder model)
     {
-        var documentTypes = model.Entity<DocumentType>();
+        EntityTypeBuilder<DocumentType> documentTypes = model.Entity<DocumentType>();
         documentTypes.Property(t => t.DocumentTypeId).HasIdentityOptions(startValue: FirstCustomId);
         documentTypes.ToTable(t => t.HasCheckConstraint("CK_DocumentTypes_Root",
             """("DocumentTypeId" = 1) = ("ParentId" IS NULL) AND "DocumentTypeId" IS DISTINCT FROM "ParentId" """));
@@ -25,7 +26,7 @@ internal static class DocumentSchema
             new DocumentType { DocumentTypeId = 4, DocumentTypeName = "Vertrag", ParentDocumentTypeId = Root },
             new DocumentType { DocumentTypeId = 5, DocumentTypeName = "Zeugnis", ParentDocumentTypeId = Root });
 
-        var propertyFields = model.Entity<PropertyField>();
+        EntityTypeBuilder<PropertyField> propertyFields = model.Entity<PropertyField>();
         propertyFields.Property(f => f.PropertyFieldId).HasIdentityOptions(startValue: FirstCustomId);
         propertyFields.HasOne<DocumentType>().WithMany(t => t.PropertyFields)
             .HasForeignKey(f => f.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
@@ -43,7 +44,7 @@ internal static class DocumentSchema
             CreatePropertyField(11, 4, "Vertragsende", 50, PropertyType.Date),
             CreatePropertyField(12, 5, "Aussteller", 30));
 
-        var fieldOverrides = model.Entity<PropertyFieldOverride>();
+        EntityTypeBuilder<PropertyFieldOverride> fieldOverrides = model.Entity<PropertyFieldOverride>();
         fieldOverrides.HasKey(o => new { o.DocumentTypeId, o.PropertyFieldId });
         fieldOverrides.HasOne<DocumentType>().WithMany().HasForeignKey(o => o.DocumentTypeId);
         fieldOverrides.HasOne<PropertyField>().WithMany().HasForeignKey(o => o.PropertyFieldId);
@@ -66,9 +67,16 @@ internal static class DocumentSchema
     }
 
     private static PropertyField CreatePropertyField(int propertyFieldId, int documentTypeId,
-        string propertyFieldName, int displayOrder, PropertyType propertyType = PropertyType.Text, bool recommended = false) => new()
+        string propertyFieldName, int displayOrder, PropertyType propertyType = PropertyType.Text, bool recommended = false)
     {
-        PropertyFieldId = propertyFieldId, DocumentTypeId = documentTypeId, PropertyFieldName = propertyFieldName,
-        DisplayOrder = displayOrder, PropertyType = propertyType, IsRecommended = recommended
-    };
+        return new()
+        {
+            PropertyFieldId = propertyFieldId,
+            DocumentTypeId = documentTypeId,
+            PropertyFieldName = propertyFieldName,
+            DisplayOrder = displayOrder,
+            PropertyType = propertyType,
+            IsRecommended = recommended
+        };
+    }
 }

@@ -22,7 +22,9 @@ public class PropertyValue
 
     public DateTimeOffset? DateTimeValue { get; set; }
 
-    public Domain.Propertys.PropertyValue ToDomain() => new(
+    public Domain.Propertys.PropertyValue ToDomain()
+    {
+        return new(
         new(PropertyValueId),
         TextValue is { } textValue ? new(textValue) : null,
         NumberValue is { } numberValue ? new(numberValue) : null,
@@ -30,10 +32,11 @@ public class PropertyValue
         MoneyValue is { } moneyValue ? new(moneyValue) : null,
         DateValue is { } dateValue ? new(dateValue) : null,
         DateTimeValue is { } dateTimeValue ? new(dateTimeValue) : null);
+    }
 
     public static PropertyValue FromDomain(Domain.Propertys.PropertyValue propertyValue)
     {
-        var entity = new PropertyValue { PropertyValueId = propertyValue.PropertyValueId?.Value ?? 0 };
+        PropertyValue entity = new() { PropertyValueId = propertyValue.PropertyValueId?.Value ?? 0 };
         entity.ApplyPropertyValue(propertyValue);
         return entity;
     }

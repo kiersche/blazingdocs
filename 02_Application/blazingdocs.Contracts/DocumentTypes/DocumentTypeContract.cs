@@ -21,19 +21,25 @@ public sealed class DocumentTypeContract
     [JsonPropertyName("fields")]
     public required PropertyFieldContract[] PropertyFields { get; init; }
 
-    public DocumentTypeDefinition ToDomain() => new(
+    public DocumentTypeDefinition ToDomain()
+    {
+        return new(
         new(DocumentTypeId),
         new(DocumentTypeName),
         ParentDocumentTypeId is null ? null : new(ParentDocumentTypeId.Value),
         AncestorDocumentTypeIds.Select(documentTypeId => new DocumentTypeId(documentTypeId)).ToArray(),
         PropertyFields.Select(field => field.ToDomain()).ToArray());
+    }
 
-    public static DocumentTypeContract FromDomain(DocumentTypeDefinition documentTypeDefinition) => new()
+    public static DocumentTypeContract FromDomain(DocumentTypeDefinition documentTypeDefinition)
     {
-        DocumentTypeId = documentTypeDefinition.DocumentTypeId.Value,
-        DocumentTypeName = documentTypeDefinition.DocumentTypeName.Value,
-        ParentDocumentTypeId = documentTypeDefinition.ParentDocumentTypeId?.Value,
-        AncestorDocumentTypeIds = documentTypeDefinition.AncestorDocumentTypeIds.Select(documentTypeId => documentTypeId.Value).ToArray(),
-        PropertyFields = documentTypeDefinition.PropertyFields.Select(PropertyFieldContract.FromDomain).ToArray()
-    };
+        return new()
+        {
+            DocumentTypeId = documentTypeDefinition.DocumentTypeId.Value,
+            DocumentTypeName = documentTypeDefinition.DocumentTypeName.Value,
+            ParentDocumentTypeId = documentTypeDefinition.ParentDocumentTypeId?.Value,
+            AncestorDocumentTypeIds = documentTypeDefinition.AncestorDocumentTypeIds.Select(documentTypeId => documentTypeId.Value).ToArray(),
+            PropertyFields = documentTypeDefinition.PropertyFields.Select(PropertyFieldContract.FromDomain).ToArray()
+        };
+    }
 }

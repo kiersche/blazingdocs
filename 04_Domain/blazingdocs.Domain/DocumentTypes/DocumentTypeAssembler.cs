@@ -10,22 +10,22 @@ public static class DocumentTypeAssembler
     public static DocumentTypeDefinition[] ResolveDocumentTypes(
         IEnumerable<DocumentType> documentTypes, IEnumerable<PropertyFieldOverride> fieldOverrides)
     {
-        var typesById = documentTypes.ToDictionary(type => type.DocumentTypeId);
-        var overridesByType = fieldOverrides.ToLookup(field => field.DocumentTypeId);
-        var resolvedTypes = new Dictionary<DocumentTypeId, DocumentTypeDefinition>();
-        var visitingTypes = new HashSet<DocumentTypeId>();
+        Dictionary<DocumentTypeId, DocumentType> typesById = documentTypes.ToDictionary(type => type.DocumentTypeId);
+        ILookup<DocumentTypeId, PropertyFieldOverride> overridesByType = fieldOverrides.ToLookup(field => field.DocumentTypeId);
+        Dictionary<DocumentTypeId, DocumentTypeDefinition> resolvedTypes = new();
+        HashSet<DocumentTypeId> visitingTypes = new();
 
         DocumentTypeDefinition ResolveDocumentType(DocumentTypeId documentTypeId)
         {
-            if (resolvedTypes.TryGetValue(documentTypeId, out var cachedType)) return cachedType;
+            if (resolvedTypes.TryGetValue(documentTypeId, out DocumentTypeDefinition? cachedType)) return cachedType;
             if (!visitingTypes.Add(documentTypeId)) throw new InvalidOperationException("Zyklus in den Dokumentarten.");
 
-            var documentType = typesById[documentTypeId];
-            var parentType = documentType.ParentDocumentTypeId is { } parentId ? ResolveDocumentType(parentId) : null;
-            var propertyFields = parentType?.PropertyFields.ToDictionary(field => field.PropertyFieldId) ?? [];
-            foreach (var fieldOverride in overridesByType[documentTypeId])
+            DocumentType documentType = typesById[documentTypeId];
+            DocumentTypeDefinition? parentType = documentType.ParentDocumentTypeId is { } parentId ? ResolveDocumentType(parentId) : null;
+            Dictionary<PropertyFieldId, PropertyField> propertyFields = parentType?.PropertyFields.ToDictionary(field => field.PropertyFieldId) ?? [];
+            foreach (PropertyFieldOverride fieldOverride in overridesByType[documentTypeId])
             {
-                var field = propertyFields[fieldOverride.PropertyFieldId];
+                PropertyField field = propertyFields[fieldOverride.PropertyFieldId];
                 propertyFields[field.PropertyFieldId] = field with
                 {
                     PropertyFieldName = fieldOverride.PropertyFieldName ?? field.PropertyFieldName,
@@ -34,7 +34,7 @@ public static class DocumentTypeAssembler
                 };
             }
 
-            foreach (var field in documentType.PropertyFields)
+            foreach (PropertyField field in documentType.PropertyFields)
                 propertyFields.Add(field.PropertyFieldId, field);
 
             visitingTypes.Remove(documentTypeId);

@@ -21,18 +21,24 @@ public sealed class DocumentResponseContract
     [JsonPropertyName("reviewed")]
     public required bool IsDocumentReviewed { get; init; }
 
-    public DocumentMetadataUpdate ToDomain() => new(
+    public DocumentMetadataUpdate ToDomain()
+    {
+        return new(
         new(DocumentTypeId),
         PropertyFieldValues.Select(pair => new PropertyInput(new(pair.Key), new(pair.Value))).ToArray(),
         new(DocumentModifiedTime));
+    }
 
-    public static DocumentResponseContract FromDomain(Document document) => new()
+    public static DocumentResponseContract FromDomain(Document document)
     {
-        DocumentTypeId = document.DocumentType.DocumentTypeId.Value,
-        PropertyFieldValues = document.Properties.ToDictionary(
+        return new()
+        {
+            DocumentTypeId = document.DocumentType.DocumentTypeId.Value,
+            PropertyFieldValues = document.Properties.ToDictionary(
             property => property.PropertyField.PropertyFieldId.Value,
             property => property.PropertyValue?.ToFieldInput().Value ?? ""),
-        DocumentModifiedTime = document.DocumentModifiedTime.Value,
-        IsDocumentReviewed = document.IsDocumentReviewed.Value
-    };
+            DocumentModifiedTime = document.DocumentModifiedTime.Value,
+            IsDocumentReviewed = document.IsDocumentReviewed.Value
+        };
+    }
 }

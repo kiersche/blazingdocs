@@ -13,21 +13,27 @@ public class PropertyField
     public string PropertyFieldName { get; set; } = null!;
     public PropertyType PropertyType { get; set; }
 
-    public Domain.Propertys.PropertyField ToDomain() => new(
+    public Domain.Propertys.PropertyField ToDomain()
+    {
+        return new(
         new(PropertyFieldId),
         new(PropertyFieldName),
         PropertyType,
         new(IsRecommended),
         new(DisplayOrder));
+    }
 
     public static PropertyField FromDomain(Domain.Propertys.PropertyField propertyField,
-        Domain.DocumentTypes.DocumentTypeId documentTypeId) => new()
+        Domain.DocumentTypes.DocumentTypeId documentTypeId)
     {
-        DocumentTypeId = documentTypeId.Value,
-        PropertyFieldId = propertyField.PropertyFieldId.Value,
-        PropertyFieldName = propertyField.PropertyFieldName.Value,
-        PropertyType = propertyField.PropertyType,
-        IsRecommended = propertyField.IsRecommended.Value,
-        DisplayOrder = propertyField.DisplayOrder.Value
-    };
+        return new()
+        {
+            DocumentTypeId = documentTypeId.Value,
+            PropertyFieldId = propertyField.PropertyFieldId.Value,
+            PropertyFieldName = propertyField.PropertyFieldName.Value,
+            PropertyType = propertyField.PropertyType,
+            IsRecommended = propertyField.IsRecommended.Value,
+            DisplayOrder = propertyField.DisplayOrder.Value
+        };
+    }
 }

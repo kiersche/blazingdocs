@@ -11,15 +11,21 @@ public sealed class StoredFileContract
     [JsonPropertyName("description")]
     public string? FileDescription { get; init; }
 
-    public Domain.StoredFileInfo ToDomain() => new(
+    public Domain.StoredFileInfo ToDomain()
+    {
+        return new(
         new(FileId),
         new(OriginalFilename),
         FileDescription is null ? null : new(FileDescription));
+    }
 
-    public static StoredFileContract FromDomain(Domain.StoredFileInfo storedFileInfo) => new()
+    public static StoredFileContract FromDomain(Domain.StoredFileInfo storedFileInfo)
     {
-        FileId = storedFileInfo.FileId.Value,
-        OriginalFilename = storedFileInfo.OriginalFilename.Value,
-        FileDescription = storedFileInfo.FileDescription?.Value
-    };
+        return new()
+        {
+            FileId = storedFileInfo.FileId.Value,
+            OriginalFilename = storedFileInfo.OriginalFilename.Value,
+            FileDescription = storedFileInfo.FileDescription?.Value
+        };
+    }
 }

@@ -30,24 +30,24 @@ internal static class ArchitectureTests
         Require(typeof(UpdateDocumentMetadataRequestContract).GetProperty("IsDocumentReviewed") is null,
             "A metadata update must preserve review status.");
 
-        foreach (var controller in Server.GetTypes().Where(type => type.IsSubclassOf(typeof(ControllerBase))))
+        foreach (Type controller in Server.GetTypes().Where(type => type.IsSubclassOf(typeof(ControllerBase))))
         {
-            foreach (var parameter in controller.GetConstructors().SelectMany(ctor => ctor.GetParameters()))
+            foreach (ParameterInfo parameter in controller.GetConstructors().SelectMany(ctor => ctor.GetParameters()))
             {
-                var dependency = parameter.ParameterType;
+                Type dependency = parameter.ParameterType;
                 Require(dependency.IsInterface && dependency.Assembly == Application &&
                     dependency.Name.EndsWith("ApplicationService"), $"{controller.Name} injects {dependency.Name}");
             }
         }
 
-        foreach (var assembly in new[] { Domain, Application, Infrastructure, Contracts, Server })
+        foreach (Assembly assembly in new[] { Domain, Application, Infrastructure, Contracts, Server })
         {
-            foreach (var type in assembly.GetTypes().Where(type => !type.IsDefined(typeof(CompilerGeneratedAttribute))
+            foreach (Type type in assembly.GetTypes().Where(type => !type.IsDefined(typeof(CompilerGeneratedAttribute))
                 && !typeof(Microsoft.AspNetCore.Mvc.Razor.IRazorPage).IsAssignableFrom(type)))
             {
                 CheckServiceInterface(type);
                 CheckMapping(type);
-                foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
+                foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
                     BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static))
                 {
                     if (assembly == Domain)
@@ -67,7 +67,7 @@ internal static class ArchitectureTests
 
     private static void CheckReferences(Assembly assembly, params Assembly[] allowed)
     {
-        foreach (var reference in assembly.GetReferencedAssemblies())
+        foreach (AssemblyName reference in assembly.GetReferencedAssemblies())
             if (reference.Name!.StartsWith("blazingdocs."))
                 Require(allowed.Any(item => item.GetName().Name == reference.Name),
                     $"{assembly.GetName().Name} references {reference.Name}");
@@ -75,9 +75,9 @@ internal static class ArchitectureTests
 
     private static void CheckServiceInterface(Type type)
     {
-        var applicationService = type.Name.EndsWith("ApplicationService");
+        bool applicationService = type.Name.EndsWith("ApplicationService");
         if (!applicationService && !type.Name.EndsWith("Repository") && !type.Name.EndsWith("Gateway")) return;
-        var interfaceAssembly = applicationService ? Application : Domain;
+        Assembly interfaceAssembly = applicationService ? Application : Domain;
         if (type.IsInterface)
             Require(type.Assembly == interfaceAssembly, $"Wrong layer for {type.Name}");
         else
@@ -87,11 +87,11 @@ internal static class ArchitectureTests
 
     private static void CheckMapping(Type type)
     {
-        var entity = type.Namespace == "blazingdocs.core.Model" && type.IsClass &&
+        bool entity = type.Namespace == "blazingdocs.core.Model" && type.IsClass &&
             !type.IsAbstract && type.Name != "DmsDbContext";
         if (!entity && !type.Name.EndsWith("Dto") && !type.Name.EndsWith("Contract")) return;
-        var assembler = Infrastructure.GetType($"blazingdocs.Repositories.{type.Name}Assembler");
-        var mapper = assembler ?? type;
+        Type? assembler = Infrastructure.GetType($"blazingdocs.Repositories.{type.Name}Assembler");
+        Type mapper = assembler ?? type;
         Require(mapper.GetMethods().Any(method => method.Name == "ToDomain" &&
             method.IsStatic == (assembler != null)), $"Missing ToDomain for {type.Name}");
         Require(mapper.GetMethods().Any(method => method.Name == "FromDomain" && method.IsStatic &&

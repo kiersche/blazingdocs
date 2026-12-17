@@ -18,15 +18,21 @@ public sealed class UpdateDocumentMetadataRequestContract
     [JsonPropertyName("modified")]
     public required DateTimeOffset DocumentModifiedTime { get; init; }
 
-    public DocumentMetadataUpdate ToDomain() => new(
+    public DocumentMetadataUpdate ToDomain()
+    {
+        return new(
         new(DocumentTypeId),
         PropertyFieldValues.Select(pair => new PropertyInput(new(pair.Key), new(pair.Value))).ToArray(),
         new(DocumentModifiedTime));
+    }
 
-    public static UpdateDocumentMetadataRequestContract FromDomain(DocumentMetadataUpdate update) => new()
+    public static UpdateDocumentMetadataRequestContract FromDomain(DocumentMetadataUpdate update)
     {
-        DocumentTypeId = update.DocumentTypeId.Value,
-        PropertyFieldValues = update.PropertyInputs.ToDictionary(input => input.PropertyFieldId.Value, input => input.PropertyFieldInput.Value),
-        DocumentModifiedTime = update.ExpectedDocumentModifiedTime.Value
-    };
+        return new()
+        {
+            DocumentTypeId = update.DocumentTypeId.Value,
+            PropertyFieldValues = update.PropertyInputs.ToDictionary(input => input.PropertyFieldId.Value, input => input.PropertyFieldInput.Value),
+            DocumentModifiedTime = update.ExpectedDocumentModifiedTime.Value
+        };
+    }
 }

@@ -5,5 +5,8 @@ public record StoredFileFactory(
     OriginalFilename OriginalFilename,
     FileDescription? FileDescription)
 {
-    public StoredFile ToStoredFile(FileId fileId) => new StoredFile(fileId, RelativePath, OriginalFilename, FileDescription);
+    public StoredFile ToStoredFile(FileId fileId)
+    {
+        return new StoredFile(fileId, RelativePath, OriginalFilename, FileDescription);
+    }
 }

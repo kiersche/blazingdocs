@@ -21,14 +21,16 @@ public class DocumentsController(
     private static readonly IContentTypeProvider ContentTypeProvider = new FileExtensionContentTypeProvider();
 
     [HttpGet]
-    public async Task<DocumentsResponseContract> GetDocumentsAsync(CancellationToken cancellationToken) =>
-        DocumentsResponseContract.FromDomain(await documentApplicationService.GetDocumentsAsync(cancellationToken));
+    public async Task<DocumentsResponseContract> GetDocumentsAsync(CancellationToken cancellationToken)
+    {
+        return DocumentsResponseContract.FromDomain(await documentApplicationService.GetDocumentsAsync(cancellationToken));
+    }
 
     [HttpGet("{documentId:int}")]
     [ActionName(nameof(GetDocumentAsync))]
     public async Task<ActionResult<DocumentResponseContract>> GetDocumentAsync(int documentId, CancellationToken cancellationToken)
     {
-        var document = await documentApplicationService.GetDocumentAsync(new(documentId), cancellationToken);
+        Document? document = await documentApplicationService.GetDocumentAsync(new(documentId), cancellationToken);
         return document is null ? NotFound() : DocumentResponseContract.FromDomain(document);
     }
 
@@ -40,11 +42,11 @@ public class DocumentsController(
         if (Request.Headers["Sec-Fetch-Site"] == "cross-site")
             return StatusCode(StatusCodes.Status403Forbidden);
 
-        var originalFilename = new OriginalFilename(Path.GetFileName(uploadedFile.FileName.Replace('\\', '/')));
-        await using var fileContent = uploadedFile.OpenReadStream();
+        OriginalFilename originalFilename = new(Path.GetFileName(uploadedFile.FileName.Replace('\\', '/')));
+        await using Stream fileContent = uploadedFile.OpenReadStream();
         try
         {
-            var documentId = await documentImportApplicationService.ImportDocumentAsync(
+            DocumentId documentId = await documentImportApplicationService.ImportDocumentAsync(
                 new DocumentFile(originalFilename, fileContent), cancellationToken);
             return CreatedAtAction(nameof(GetDocumentAsync), new { documentId = documentId.Value },
                 ImportDocumentResponseContract.FromDomain(documentId));
@@ -60,11 +62,11 @@ public class DocumentsController(
     {
         try
         {
-            var documentFile = await documentApplicationService.OpenDocumentFileAsync(new(documentId), cancellationToken);
+            DocumentFile? documentFile = await documentApplicationService.OpenDocumentFileAsync(new(documentId), cancellationToken);
             if (documentFile is null) return NotFound();
 
-            var originalFilename = documentFile.OriginalFilename.Value;
-            if (!ContentTypeProvider.TryGetContentType(originalFilename, out var mimeType))
+            string originalFilename = documentFile.OriginalFilename.Value;
+            if (!ContentTypeProvider.TryGetContentType(originalFilename, out string? mimeType))
                 mimeType = "application/octet-stream";
 
             Response.Headers.XContentTypeOptions = "nosniff";
@@ -79,34 +81,42 @@ public class DocumentsController(
 
     [HttpPut("{documentId:int}/metadata")]
     public Task<ActionResult<DocumentResponseContract>> UpdateDocumentMetadataAsync(
-        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken) =>
-        ExecuteDocumentChangeAsync(token => documentApplicationService.UpdateDocumentMetadataAsync(
+        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken)
+    {
+        return ExecuteDocumentChangeAsync(token => documentApplicationService.UpdateDocumentMetadataAsync(
             new(documentId), request.ToDomain(), token), cancellationToken);
+    }
 
     [HttpPost("{documentId:int}/update-metadata-and-review")]
     public Task<ActionResult<DocumentResponseContract>> UpdateDocumentMetadataAndReviewAsync(
-        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken) =>
-        ExecuteDocumentChangeAsync(token => documentApplicationService.UpdateDocumentMetadataAndReviewAsync(
+        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken)
+    {
+        return ExecuteDocumentChangeAsync(token => documentApplicationService.UpdateDocumentMetadataAndReviewAsync(
             new(documentId), request.ToDomain(), token), cancellationToken);
+    }
 
     [HttpPost("{documentId:int}/review")]
     public Task<ActionResult<DocumentResponseContract>> ReviewDocumentAsync(
-        int documentId, DocumentReviewRequestContract request, CancellationToken cancellationToken) =>
-        ExecuteDocumentChangeAsync(token => documentApplicationService.ReviewDocumentAsync(
+        int documentId, DocumentReviewRequestContract request, CancellationToken cancellationToken)
+    {
+        return ExecuteDocumentChangeAsync(token => documentApplicationService.ReviewDocumentAsync(
             new(documentId), request.ToDomain(), token), cancellationToken);
+    }
 
     [HttpPost("{documentId:int}/revoke-review")]
     public Task<ActionResult<DocumentResponseContract>> RevokeDocumentReviewAsync(
-        int documentId, DocumentReviewRequestContract request, CancellationToken cancellationToken) =>
-        ExecuteDocumentChangeAsync(token => documentApplicationService.RevokeDocumentReviewAsync(
+        int documentId, DocumentReviewRequestContract request, CancellationToken cancellationToken)
+    {
+        return ExecuteDocumentChangeAsync(token => documentApplicationService.RevokeDocumentReviewAsync(
             new(documentId), request.ToDomain(), token), cancellationToken);
+    }
 
     private async Task<ActionResult<DocumentResponseContract>> ExecuteDocumentChangeAsync(
         Func<CancellationToken, Task<Document?>> changeDocumentAsync, CancellationToken cancellationToken)
     {
         try
         {
-            var savedDocument = await changeDocumentAsync(cancellationToken);
+            Document? savedDocument = await changeDocumentAsync(cancellationToken);
             return savedDocument is null ? NotFound() : DocumentResponseContract.FromDomain(savedDocument);
         }
         catch (DocumentValidationException invalidMetadata)

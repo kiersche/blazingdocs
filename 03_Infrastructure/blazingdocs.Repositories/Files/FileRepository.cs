@@ -25,12 +25,12 @@ internal class FileRepository : IFileRepository
         string targetFilePath;
         do
         {
-            relativePath = new RelativePath($"{storageDirectory}/{Path.GetRandomFileName()}");
+            relativePath = new($"{storageDirectory}/{Path.GetRandomFileName()}");
             targetFilePath = storage.ResolveStoragePath(relativePath);
         } while (System.IO.File.Exists(targetFilePath));
 
         Directory.CreateDirectory(Path.GetDirectoryName(targetFilePath)!);
-        var targetFileStream = new FileStream(targetFilePath, FileMode.CreateNew);
+        FileStream targetFileStream = new(targetFilePath, FileMode.CreateNew);
         try
         {
             await using (targetFileStream)
@@ -44,9 +44,13 @@ internal class FileRepository : IFileRepository
         return relativePath;
     }
 
-    public Stream OpenFile(RelativePath relativePath) =>
-        System.IO.File.OpenRead(storage.ResolveStoragePath(relativePath));
+    public Stream OpenFile(RelativePath relativePath)
+    {
+        return System.IO.File.OpenRead(storage.ResolveStoragePath(relativePath));
+    }
 
-    public void DeleteFile(RelativePath relativePath) =>
+    public void DeleteFile(RelativePath relativePath)
+    {
         System.IO.File.Delete(storage.ResolveStoragePath(relativePath));
+    }
 }

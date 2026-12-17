@@ -11,13 +11,19 @@ public class Category
 
     public ICollection<Document> Documents { get; set; } = [];
 
-    public Domain.Category ToDomain() => new(
+    public Domain.Category ToDomain()
+    {
+        return new(
         new(CategoryId),
         new(CategoryName));
+    }
 
-    public static Category FromDomain(Domain.Category category) => new()
+    public static Category FromDomain(Domain.Category category)
     {
-        CategoryId = category.CategoryId.Value,
-        CategoryName = category.CategoryName.Value
-    };
+        return new()
+        {
+            CategoryId = category.CategoryId.Value,
+            CategoryName = category.CategoryName.Value
+        };
+    }
 }
