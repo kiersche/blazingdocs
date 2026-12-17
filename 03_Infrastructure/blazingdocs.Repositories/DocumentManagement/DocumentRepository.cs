@@ -4,35 +4,21 @@ using System.Threading.Tasks;
 using blazingdocs.core.Model;
 using blazingdocs.Domain;
 using blazingdocs.Domain.Documents;
-using blazingdocs.Domain.DocumentTypes;
 using Microsoft.EntityFrameworkCore;
 using DomainDocument = blazingdocs.Domain.Documents.Document;
 
 namespace blazingdocs.Repositories;
 
-internal sealed class DocumentRepository(IDmsDbContext dbContext, IDateTimeProvider dateTimeProvider)
+internal sealed class DocumentRepository(IDmsDbContext dbContext,
+    IDocumentTypeRepository documentTypeRepository, IDateTimeProvider dateTimeProvider)
     : IDocumentRepository
 {
-    private DocumentTypeDefinition[]? documentTypes;
-
-    public async Task<DocumentTypeDefinition[]> GetDocumentTypesAsync(CancellationToken cancellationToken)
+    public async Task<DocumentListItem[]> GetDocumentsAsync(CancellationToken cancellationToken)
     {
-        if (documentTypes is not null) return documentTypes;
-
-        var typeEntities = await dbContext.DocumentTypes.AsNoTracking()
-            .Include(documentType => documentType.PropertyFields).ToArrayAsync(cancellationToken);
-        var fieldOverrides = await dbContext.PropertyFieldOverrides.AsNoTracking().ToArrayAsync(cancellationToken);
-        return documentTypes = DocumentTypeAssembler.ResolveDocumentTypes(
-            typeEntities.Select(documentType => documentType.ToDomain()),
-            fieldOverrides.Select(fieldOverride => fieldOverride.ToDomain()));
-    }
-
-    public async Task<InboxItem[]> GetInboxItemsAsync(CancellationToken cancellationToken)
-    {
-        var documents = await dbContext.Documents.AsNoTracking()
+        return await dbContext.Documents.AsNoTracking()
             .Where(document => document.Files.Any())
             .OrderByDescending(document => document.DocumentCreatedTime).ThenByDescending(document => document.DocumentId)
-            .Select(document => new InboxItemDto(
+            .Select(document => DocumentListItemAssembler.ToDomain(
                 document.DocumentId,
                 document.DocumentTypeId ?? DocumentSchema.Root,
                 document.Files.OrderBy(file => file.FileId).First().OriginalFilename,
@@ -41,8 +27,6 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext, IDateTimeProvi
                 document.DocumentCreatedTime,
                 document.DocumentModifiedTime,
                 document.DocumentReviewedTime)).ToArrayAsync(cancellationToken);
-
-        return documents.Select(document => document.ToDomain()).ToArray();
     }
 
     public async Task<DocumentId> CreateDocumentAsync(OriginalFilename originalFilename, RelativePath relativePath,
@@ -53,14 +37,6 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext, IDateTimeProvi
         dbContext.Documents.Add(document);
         await dbContext.SaveChangesAsync(cancellationToken);
         return new(document.DocumentId);
-    }
-
-    public async Task<StoredFile> SaveFileAsync(StoredFileFactory storedFileFactory, CancellationToken cancellationToken)
-    {
-        var file = core.Model.File.FromDomain(storedFileFactory);
-        dbContext.Files.Add(file);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return file.ToDomain();
     }
 
     public async Task<StoredFile?> GetDocumentFileAsync(DocumentId documentId, CancellationToken cancellationToken)
@@ -82,12 +58,12 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext, IDateTimeProvi
         if (document is null) return null;
 
         var documentTypeId = document.DocumentTypeId ?? DocumentSchema.Root;
-        var documentType = (await GetDocumentTypesAsync(cancellationToken))
+        var documentType = (await documentTypeRepository.GetDocumentTypesAsync(cancellationToken))
             .Single(type => type.DocumentTypeId.Value == documentTypeId);
         return DocumentAssembler.ToDomain(document, documentType);
     }
 
-    public async Task<DomainDocument> UpdateDocumentMetadataAsync(DomainDocument updatedDocument,
+    public async Task<DomainDocument> UpdateDocumentAsync(DomainDocument updatedDocument,
         DocumentModifiedTime expectedModifiedTime, CancellationToken cancellationToken)
     {
         var documentId = updatedDocument.DocumentId;

@@ -1,5 +1,5 @@
 using blazingdocs.ApplicationServices.Documents;
-using blazingdocs.ApplicationServices.Files;
+using blazingdocs.ApplicationServices.DocumentTypes;
 using blazingdocs.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,7 +10,8 @@ public static class ServiceCollectionExtensions
     public static void AddApplicationServices(this IServiceCollection services)
     {
         services.AddTransient<IDateTimeProvider, DateTimeProvider>();
-        services.AddScoped<IInboxApplicationService, InboxApplicationService>();
-        services.AddTransient<IFileApplicationService, FileApplicationService>();
+        services.AddScoped<IDocumentApplicationService, DocumentApplicationService>();
+        services.AddScoped<IDocumentImportApplicationService, DocumentImportApplicationService>();
+        services.AddScoped<IDocumentTypeApplicationService, DocumentTypeApplicationService>();
     }
 }

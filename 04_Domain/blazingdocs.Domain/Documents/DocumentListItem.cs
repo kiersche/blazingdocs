@@ -2,7 +2,7 @@ using blazingdocs.Domain.DocumentTypes;
 
 namespace blazingdocs.Domain.Documents;
 
-public record InboxItem(
+public record DocumentListItem(
     DocumentId DocumentId,
     DocumentTypeId DocumentTypeId,
     OriginalFilename OriginalFilename,

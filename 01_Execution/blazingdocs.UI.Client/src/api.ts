@@ -7,8 +7,8 @@ export type Kind = {id: number, name: string, ancestors: number[], fields: Field
 export type Edit = {typeId: number, values: Record<number, string>, modified: string, reviewed: boolean}
 export const titleId = 1, notesId = 3
 
-export async function api<T>(path = '', options?: RequestInit): Promise<T> {
-  const response = await fetch('/api/documents' + path, options)
+export async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch('/api' + path, options)
   if (!response.ok) {
     const message = await response.text()
     throw new Error(response.status === 413 ? 'Datei zu groß.' :

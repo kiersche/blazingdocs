@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using blazingdocs.Domain.DocumentTypes;
 
-namespace blazingdocs.Contracts.Documents;
+namespace blazingdocs.Contracts.DocumentTypes;
 
 public sealed class DocumentTypesResponseContract : List<DocumentTypeContract>
 {

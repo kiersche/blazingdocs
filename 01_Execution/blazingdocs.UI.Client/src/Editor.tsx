@@ -18,7 +18,7 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
   const [hidden, setHidden] = useState(false)
   const [size, setSize] = useState(() => Number(localStorage.getItem('editorWidth')) || (editing ? 40 : 28))
   const dirty = JSON.stringify(draft) !== JSON.stringify(original)
-  const path = '/' + item.id
+  const path = '/documents/' + item.id
 
   useEffect(() => {
     api<Edit>(path).then(value => { setDraft(value); setOriginal(value) }).catch(e => setError(e.message))
@@ -38,18 +38,21 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
     setSize(width)
     localStorage.setItem('editorWidth', String(width))
   }
-  async function save(reviewed: boolean, next = false) {
+  async function save(action: 'metadata' | 'review' | 'revoke-review' | 'update-metadata-and-review') {
+    if (!draft) return
+    const { modified, typeId, values } = draft
+    const metadata = action === 'metadata' || action === 'update-metadata-and-review'
     setBusy(true)
     setError('')
     try {
-      const updated = await api<Edit>(path, {
-        method: 'PUT', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({...draft, reviewed})
+      const updated = await api<Edit>(path + '/' + action, {
+        method: action === 'metadata' ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(metadata ? {modified, typeId, values} : {modified})
       })
       setOriginal(updated)
       setDraft(updated)
       setEditing(false)
-      saved(next, updated)
+      saved(action === 'review' || action === 'update-metadata-and-review', updated)
     } catch (e) { setError(String(e)) }
     finally { setBusy(false) }
   }
@@ -117,10 +120,10 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
             {draft && <>
               {editing && recommended.length > 0 && <p>{recommended.length - missing.length} von {recommended.length} empfohlenen Feldern ausgefüllt</p>}
               <div className="actions">
-                {editing ? <button disabled={busy} onClick={() => save(draft.reviewed)}>Speichern</button> :
+                {editing ? <button disabled={busy} onClick={() => save('metadata')}>Speichern</button> :
                   <button disabled={busy} onClick={() => { setEditing(true); if (!localStorage.getItem('editorWidth')) setSize(40) }}><Pencil/>Bearbeiten</button>}
-                {draft.reviewed ? !editing && <button disabled={busy} onClick={() => save(false)}><RotateCcw/>Zurück in den Posteingang</button> :
-                  <button className="primary" disabled={busy} onClick={() => save(true, true)}><Check/>{hasNext ? 'Fertig & weiter' : 'Fertig'}{hasNext && <ChevronRight/>}</button>}
+                {draft.reviewed ? !editing && <button disabled={busy} onClick={() => save('revoke-review')}><RotateCcw/>Zurück in den Posteingang</button> :
+                  <button className="primary" disabled={busy} onClick={() => save(dirty ? 'update-metadata-and-review' : 'review')}><Check/>{hasNext ? 'Fertig & weiter' : 'Fertig'}{hasNext && <ChevronRight/>}</button>}
               </div>
             </>}
           </footer>

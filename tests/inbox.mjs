@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 const base = new URL('/api/documents', process.argv[2]).href
 const get = async path => {
-  const response = await fetch(base + path)
+  const response = await fetch(path instanceof URL ? path : base + path)
   assert.equal(response.status, 200)
   return response.json()
 }
@@ -33,7 +33,7 @@ async function upload(data, status, originalFilename = 'Scan_001.pdf') {
   if (status === 201) return '/' + (await response.json()).id
 }
 
-const invoice = (await get('/types')).find(t => t.name === 'Rechnung')
+const invoice = (await get(new URL('/api/document-types', base))).find(t => t.name === 'Rechnung')
 assert.deepEqual(invoice.ancestors, [1,2])
 assert.deepEqual(invoice.fields.map(f => f.id), [1,4,2,5,6,7,8,3])
 assert.equal(invoice.fields[2].name, 'Rechnungsdatum')
@@ -67,14 +67,26 @@ assert.equal(await originalFile.text(), pdf())
 const firstBytes = await fetch(fileUrl, {headers: {Range: 'bytes=0-4'}})
 assert.equal(firstBytes.status, 206)
 assert.equal(await firstBytes.text(), '%PDF-')
-const initial = await get(path)
-assert.equal(initial.typeId, 1)
-assert.equal(initial.reviewed, false)
-const put = async (data, status = 200) => {
-  const result = await fetch(base + path, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+const change = async (action, data, status = 200) => {
+  const result = await fetch(base + path + '/' + action, {
+    method: action === 'metadata' ? 'PUT' : 'POST',
+    headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+  })
   assert.equal(result.status, status)
   if (status === 200) return result.json()
 }
+const put = (data, status) => change('metadata', data, status)
+const imported = await get(path)
+assert.equal(imported.typeId, 1)
+assert.equal(imported.reviewed, false)
+await change('review', {}, 400)
+const reviewed = await change('review', {modified: imported.modified})
+assert.equal(reviewed.reviewed, true)
+assert.deepEqual(reviewed.values, {})
+await change('revoke-review', {modified: imported.modified}, 409)
+const initial = await change('revoke-review', {modified: reviewed.modified})
+assert.equal(initial.reviewed, false)
+await change('review', {modified: reviewed.modified}, 409)
 await put({...initial, values:{7:'42'}}, 400)
 await put({...initial, typeId:9999}, 400)
 await put({...initial, values:{1:'bad\0title'}}, 400)
@@ -87,16 +99,25 @@ assert.equal(saved.values[7], '49.85')
 assert.deepEqual(await get(path), saved)
 await put(initial, 409)
 await put({...saved, typeId:1, values:{}}, 400)
-const done = await put({...saved, reviewed:true, values:{1:'Test'}})
+assert.equal(saved.reviewed, false)
+await change('update-metadata-and-review', {...saved, typeId:9999}, 400)
+await change('update-metadata-and-review', initial, 409)
+assert.deepEqual(await get(path), saved)
+const done = await change('update-metadata-and-review', {
+  modified: saved.modified, typeId: saved.typeId, values:{1:'Test'}
+})
 assert.equal(done.reviewed, true)
 assert.deepEqual((await get(path)).values, {1:'Test'})
 const reviewedAt = (await get('')).find(document => '/' + document.id === path).reviewedAt
 assert.ok(reviewedAt)
-const renamed = await put({...done, values:{1:' Neuer Titel '}})
+const renamed = await put({...done, reviewed:false, values:{1:' Neuer Titel '}})
+assert.equal(renamed.reviewed, true)
 assert.equal(renamed.values[1], 'Neuer Titel')
 assert.equal((await get('')).find(document => '/' + document.id === path).reviewedAt, reviewedAt)
 assert.equal(await (await fetch(fileUrl)).text(), pdf())
-await put({...renamed, reviewed:false})
+const reopened = await change('revoke-review', {modified: renamed.modified})
+assert.deepEqual(reopened.values, renamed.values)
+assert.equal(reopened.reviewed, false)
 assert.equal((await get('')).find(d => '/' + d.id === path).reviewedAt, null)
 await upload(pdf(), 201)
 console.log('Inbox smoke test passed')

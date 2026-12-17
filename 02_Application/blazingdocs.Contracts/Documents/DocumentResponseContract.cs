@@ -24,8 +24,7 @@ public sealed class DocumentResponseContract
     public DocumentMetadataUpdate ToDomain() => new(
         new(DocumentTypeId),
         PropertyFieldValues.Select(pair => new PropertyInput(new(pair.Key), new(pair.Value))).ToArray(),
-        new(DocumentModifiedTime),
-        new(IsDocumentReviewed));
+        new(DocumentModifiedTime));
 
     public static DocumentResponseContract FromDomain(Document document) => new()
     {

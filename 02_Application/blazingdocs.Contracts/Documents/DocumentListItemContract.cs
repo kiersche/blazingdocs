@@ -4,7 +4,7 @@ using blazingdocs.Domain.Documents;
 
 namespace blazingdocs.Contracts.Documents;
 
-public sealed class InboxItemContract
+public sealed class DocumentListItemContract
 {
     [JsonPropertyName("id")]
     public required int DocumentId { get; init; }
@@ -27,7 +27,7 @@ public sealed class InboxItemContract
     [JsonPropertyName("reviewedAt")]
     public DateTimeOffset? DocumentReviewedTime { get; init; }
 
-    public InboxItem ToDomain() => new(
+    public DocumentListItem ToDomain() => new(
         new(DocumentId),
         new(DocumentTypeId),
         new(OriginalFilename),
@@ -36,14 +36,14 @@ public sealed class InboxItemContract
         new(DocumentModifiedTime),
         DocumentReviewedTime is null ? null : new(DocumentReviewedTime.Value));
 
-    public static InboxItemContract FromDomain(InboxItem inboxItem) => new()
+    public static DocumentListItemContract FromDomain(DocumentListItem documentListItem) => new()
     {
-        DocumentId = inboxItem.DocumentId.Value,
-        DocumentTypeId = inboxItem.DocumentTypeId.Value,
-        OriginalFilename = inboxItem.OriginalFilename.Value,
-        DocumentTitle = inboxItem.DocumentTitle?.Value,
-        DocumentCreatedTime = inboxItem.DocumentCreatedTime.Value,
-        DocumentModifiedTime = inboxItem.DocumentModifiedTime.Value,
-        DocumentReviewedTime = inboxItem.DocumentReviewedTime?.Value
+        DocumentId = documentListItem.DocumentId.Value,
+        DocumentTypeId = documentListItem.DocumentTypeId.Value,
+        OriginalFilename = documentListItem.OriginalFilename.Value,
+        DocumentTitle = documentListItem.DocumentTitle?.Value,
+        DocumentCreatedTime = documentListItem.DocumentCreatedTime.Value,
+        DocumentModifiedTime = documentListItem.DocumentModifiedTime.Value,
+        DocumentReviewedTime = documentListItem.DocumentReviewedTime?.Value
     };
 }

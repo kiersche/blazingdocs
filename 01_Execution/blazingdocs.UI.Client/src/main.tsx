@@ -21,7 +21,7 @@ function App() {
   const input = useRef<HTMLInputElement>(null)
   async function load() {
     try {
-      const [catalog, list] = await Promise.all([api<Kind[]>('/types'), api<Item[]>()])
+      const [catalog, list] = await Promise.all([api<Kind[]>('/document-types'), api<Item[]>('/documents')])
       setTypes(catalog)
       setItems(list)
     } catch { setError('Dokumente konnten nicht geladen werden. Bitte Server und Datenbank prüfen.') }
@@ -37,7 +37,7 @@ function App() {
       setStatus('Hochladen · ' + (i + 1) + ' von ' + batch.length)
       const body = new FormData()
       body.append('file', file)
-      try { await api('', {method: 'POST', body}) }
+      try { await api('/documents', {method: 'POST', body}) }
       catch (e) { errors.push(file.name + ' – ' + e) }
     }
     setInbox(true)

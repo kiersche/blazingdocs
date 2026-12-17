@@ -49,9 +49,19 @@ public record Document(
         {
             DocumentType = targetType,
             Properties = updatedProperties,
-            DocumentModifiedTime = modifiedTime,
-            DocumentReviewedTime = update.IsDocumentReviewed.Value
-                ? DocumentReviewedTime ?? new DocumentReviewedTime(modifiedTime.Value) : null
+            DocumentModifiedTime = modifiedTime
         };
     }
+
+    public Document ReviewDocument(DocumentModifiedTime modifiedTime) => this with
+    {
+        DocumentModifiedTime = modifiedTime,
+        DocumentReviewedTime = DocumentReviewedTime ?? new DocumentReviewedTime(modifiedTime.Value)
+    };
+
+    public Document RevokeDocumentReview(DocumentModifiedTime modifiedTime) => this with
+    {
+        DocumentModifiedTime = modifiedTime,
+        DocumentReviewedTime = null
+    };
 }

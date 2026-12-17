@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,23 +14,21 @@ namespace blazingdocs.UI.Server.Controllers;
 
 [ApiController]
 [Route("api/documents")]
-public class DocumentsController(IInboxApplicationService inboxApplicationService) : ControllerBase
+public class DocumentsController(
+    IDocumentApplicationService documentApplicationService,
+    IDocumentImportApplicationService documentImportApplicationService) : ControllerBase
 {
     private static readonly IContentTypeProvider ContentTypeProvider = new FileExtensionContentTypeProvider();
 
     [HttpGet]
-    public async Task<InboxResponseContract> GetInboxItemsAsync(CancellationToken cancellationToken) =>
-        InboxResponseContract.FromDomain(await inboxApplicationService.GetInboxItemsAsync(cancellationToken));
-
-    [HttpGet("types")]
-    public async Task<DocumentTypesResponseContract> GetDocumentTypesAsync(CancellationToken cancellationToken) =>
-        DocumentTypesResponseContract.FromDomain(await inboxApplicationService.GetDocumentTypesAsync(cancellationToken));
+    public async Task<DocumentsResponseContract> GetDocumentsAsync(CancellationToken cancellationToken) =>
+        DocumentsResponseContract.FromDomain(await documentApplicationService.GetDocumentsAsync(cancellationToken));
 
     [HttpGet("{documentId:int}")]
     [ActionName(nameof(GetDocumentAsync))]
     public async Task<ActionResult<DocumentResponseContract>> GetDocumentAsync(int documentId, CancellationToken cancellationToken)
     {
-        var document = await inboxApplicationService.GetDocumentAsync(new(documentId), cancellationToken);
+        var document = await documentApplicationService.GetDocumentAsync(new(documentId), cancellationToken);
         return document is null ? NotFound() : DocumentResponseContract.FromDomain(document);
     }
 
@@ -45,7 +44,7 @@ public class DocumentsController(IInboxApplicationService inboxApplicationServic
         await using var fileContent = uploadedFile.OpenReadStream();
         try
         {
-            var documentId = await inboxApplicationService.ImportDocumentAsync(
+            var documentId = await documentImportApplicationService.ImportDocumentAsync(
                 new DocumentFile(originalFilename, fileContent), cancellationToken);
             return CreatedAtAction(nameof(GetDocumentAsync), new { documentId = documentId.Value },
                 ImportDocumentResponseContract.FromDomain(documentId));
@@ -61,7 +60,7 @@ public class DocumentsController(IInboxApplicationService inboxApplicationServic
     {
         try
         {
-            var documentFile = await inboxApplicationService.OpenDocumentFileAsync(new(documentId), cancellationToken);
+            var documentFile = await documentApplicationService.OpenDocumentFileAsync(new(documentId), cancellationToken);
             if (documentFile is null) return NotFound();
 
             var originalFilename = documentFile.OriginalFilename.Value;
@@ -78,14 +77,36 @@ public class DocumentsController(IInboxApplicationService inboxApplicationServic
         }
     }
 
-    [HttpPut("{documentId:int}")]
-    public async Task<ActionResult<DocumentResponseContract>> UpdateDocumentMetadataAsync(
-        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken)
+    [HttpPut("{documentId:int}/metadata")]
+    public Task<ActionResult<DocumentResponseContract>> UpdateDocumentMetadataAsync(
+        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken) =>
+        ExecuteDocumentChangeAsync(token => documentApplicationService.UpdateDocumentMetadataAsync(
+            new(documentId), request.ToDomain(), token), cancellationToken);
+
+    [HttpPost("{documentId:int}/update-metadata-and-review")]
+    public Task<ActionResult<DocumentResponseContract>> UpdateDocumentMetadataAndReviewAsync(
+        int documentId, UpdateDocumentMetadataRequestContract request, CancellationToken cancellationToken) =>
+        ExecuteDocumentChangeAsync(token => documentApplicationService.UpdateDocumentMetadataAndReviewAsync(
+            new(documentId), request.ToDomain(), token), cancellationToken);
+
+    [HttpPost("{documentId:int}/review")]
+    public Task<ActionResult<DocumentResponseContract>> ReviewDocumentAsync(
+        int documentId, DocumentReviewRequestContract request, CancellationToken cancellationToken) =>
+        ExecuteDocumentChangeAsync(token => documentApplicationService.ReviewDocumentAsync(
+            new(documentId), request.ToDomain(), token), cancellationToken);
+
+    [HttpPost("{documentId:int}/revoke-review")]
+    public Task<ActionResult<DocumentResponseContract>> RevokeDocumentReviewAsync(
+        int documentId, DocumentReviewRequestContract request, CancellationToken cancellationToken) =>
+        ExecuteDocumentChangeAsync(token => documentApplicationService.RevokeDocumentReviewAsync(
+            new(documentId), request.ToDomain(), token), cancellationToken);
+
+    private async Task<ActionResult<DocumentResponseContract>> ExecuteDocumentChangeAsync(
+        Func<CancellationToken, Task<Document?>> changeDocumentAsync, CancellationToken cancellationToken)
     {
         try
         {
-            var savedDocument = await inboxApplicationService.UpdateDocumentMetadataAsync(
-                new(documentId), request.ToDomain(), cancellationToken);
+            var savedDocument = await changeDocumentAsync(cancellationToken);
             return savedDocument is null ? NotFound() : DocumentResponseContract.FromDomain(savedDocument);
         }
         catch (DocumentValidationException invalidMetadata)

@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
             connectionString ?? throw new System.InvalidOperationException("Configure ConnectionStrings:Blazingdocs to use PostgreSQL.")));
         services.AddScoped<IDmsDbContext>(provider => provider.GetRequiredService<DmsDbContext>());
         services.AddScoped<IDocumentRepository, DocumentRepository>();
+        services.AddScoped<IDocumentTypeRepository, DocumentTypeRepository>();
         services.AddTransient<IFileRepository, FileRepository>();
     }
 }

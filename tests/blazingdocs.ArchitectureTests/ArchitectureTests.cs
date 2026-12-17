@@ -11,7 +11,7 @@ namespace blazingdocs.ArchitectureTests;
 internal static class ArchitectureTests
 {
     private static readonly Assembly Domain = typeof(IDocumentRepository).Assembly;
-    private static readonly Assembly Application = typeof(IInboxApplicationService).Assembly;
+    private static readonly Assembly Application = typeof(IDocumentApplicationService).Assembly;
     private static readonly Assembly Contracts = typeof(DocumentResponseContract).Assembly;
     private static readonly Assembly Infrastructure = typeof(Repositories.ServiceCollectionExtensions).Assembly;
     private static readonly Assembly Server = typeof(DocumentsController).Assembly;
@@ -22,6 +22,13 @@ internal static class ArchitectureTests
         CheckReferences(Application, Domain);
         CheckReferences(Infrastructure, Domain);
         CheckReferences(Contracts, Domain);
+
+        Require(typeof(DocumentTypesController).GetCustomAttribute<RouteAttribute>()?.Template == "api/document-types",
+            "Document types need their own resource route.");
+        Require(typeof(DocumentsController).GetMethod("GetDocumentTypesAsync") is null,
+            "Document types belong to DocumentTypesController.");
+        Require(typeof(UpdateDocumentMetadataRequestContract).GetProperty("IsDocumentReviewed") is null,
+            "A metadata update must preserve review status.");
 
         foreach (var controller in Server.GetTypes().Where(type => type.IsSubclassOf(typeof(ControllerBase))))
         {

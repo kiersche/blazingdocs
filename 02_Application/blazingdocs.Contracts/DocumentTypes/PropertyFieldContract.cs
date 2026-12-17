@@ -2,7 +2,7 @@ using System;
 using System.Text.Json.Serialization;
 using blazingdocs.Domain.Propertys;
 
-namespace blazingdocs.Contracts.Documents;
+namespace blazingdocs.Contracts.DocumentTypes;
 
 public sealed class PropertyFieldContract
 {

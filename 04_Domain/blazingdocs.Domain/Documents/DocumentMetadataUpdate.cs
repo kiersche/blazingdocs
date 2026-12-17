@@ -7,5 +7,4 @@ namespace blazingdocs.Domain.Documents;
 public record DocumentMetadataUpdate(
     DocumentTypeId DocumentTypeId,
     IReadOnlyList<PropertyInput> PropertyInputs,
-    DocumentModifiedTime ExpectedDocumentModifiedTime,
-    IsDocumentReviewed IsDocumentReviewed);
+    DocumentModifiedTime ExpectedDocumentModifiedTime);

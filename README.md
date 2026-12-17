@@ -98,6 +98,13 @@ und Dokumentart. Der Dokumentartfilter schließt Unterarten ein.
 Ein Typwechsel mit wegfallenden Werten erfordert zuerst deren bewusstes
 Entfernen und Speichern. Ein automatisches Mapping ist noch offen.
 
+Der Client lädt Dokumentarten über `GET /api/document-types` und filtert die
+Liste aus `GET /api/documents` lokal. `PUT /api/documents/{documentId}/metadata`
+ändert nur die Metadaten. Die POST-Aktionen `review` und `revoke-review` am
+Dokument ändern die Freigabe. `update-metadata-and-review` speichert Metadaten
+und Freigabe gemeinsam. Alle vier Anfragen enthalten den zuletzt gelesenen
+Änderungszeitpunkt `modified`. Bei einem Konflikt antwortet die API mit HTTP 409.
+
 Die Migration `DocumentInbox` liefert die Dokumentarten und Felder mit. IDs
 1 bis 99 sind für mitgelieferte Definitionen reserviert. PostgreSQL generiert
 bei beiden Tabellen IDs ab 100. Explizite IDs bleiben für Migrationen möglich.
