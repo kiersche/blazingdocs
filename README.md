@@ -94,7 +94,9 @@ Die Zuordnung anhand des Namens ist keine Prüfung des Dateiinhalts.
 „Speichern“ behält den Bearbeitungsstatus bei. „Fertig“ gibt auch ein Dokument
 ohne Metadaten frei. Unter „Alle Dokumente“ lässt es sich wieder in den
 Posteingang legen. Die Suche berücksichtigt Titel, ursprünglichen Dateinamen
-und Dokumentart. Der Dokumentartfilter schließt Unterarten ein.
+und Dokumentart. Die Auswahl einer Dokumentart in der Navigation setzt die
+Suche zurück und zeigt aus jeder Ansicht alle freigegebenen Dokumente dieser
+Art einschließlich ihrer Unterarten. „Alle Dokumente“ enthält auch den Posteingang.
 Ein Typwechsel mit wegfallenden Werten erfordert zuerst deren bewusstes
 Entfernen und Speichern. Ein automatisches Mapping ist noch offen.
 

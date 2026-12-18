@@ -7,12 +7,12 @@ import './style.css'
 
 const Editor = lazy(() => import('./Editor'))
 const icons = [File, FileText, Mail, ReceiptText, File, BadgeCheck]
+type LibraryView = 'inbox' | 'all' | number
 function App() {
   const [types, setTypes] = useState<Kind[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [selected, select] = useState<number>()
-  const [inbox, setInbox] = useState(true)
-  const [filter, setFilter] = useState(0)
+  const [view, setView] = useState<LibraryView>('inbox')
   const [query, search] = useState('')
   const [oldest, sort] = useState(false)
   const [status, setStatus] = useState('Laden …')
@@ -28,6 +28,10 @@ function App() {
     finally { setStatus('') }
   }
   useEffect(() => { void load() }, [])
+  function navigate(target: LibraryView) {
+    setView(target)
+    search('')
+  }
   async function upload(files: FileList) {
     if (status || !files.length) return
     const batch = Array.from(files)
@@ -40,19 +44,17 @@ function App() {
       try { await api('/documents', {method: 'POST', body}) }
       catch (e) { errors.push(file.name + ' – ' + e) }
     }
-    setInbox(true)
-    setFilter(0)
-    search('')
+    navigate('inbox')
     setError(errors.join(' · '))
     await load()
   }
 
   const item = items.find(d => d.id === selected)
   const pending = items.filter(d => !d.reviewedAt)
-  const group = inbox ? pending : items
   const type = (id: number) => types.find(t => t.id === id)
-  const matches = (d: Item, id: number) => !id || d.typeId === id || type(d.typeId)?.ancestors.includes(id)
-  const visible = group.filter(d => matches(d, filter) &&
+  const group = view === 'inbox' ? pending : view === 'all' ? items :
+    items.filter(d => d.reviewedAt && (d.typeId === view || type(d.typeId)?.ancestors.includes(view)))
+  const visible = group.filter(d =>
     [d.title, d.filename, type(d.typeId)?.name].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   if (oldest) visible.reverse()
   const next = visible.find(d => !d.reviewedAt && d.id !== selected)
@@ -70,19 +72,19 @@ function App() {
     <nav>
       <div className="brand"><span><Layers/></span>Blazingdocs</div>
       <div className="navgroup">
-        {[true, false].map(value => <button key={String(value)} aria-pressed={inbox === value}
-          onClick={() => {setInbox(value); setFilter(0); search('')}}>
-          {value ? <Inbox/> : <Files/>}{value ? 'Posteingang' : 'Alle Dokumente'}
-          <span>{value ? pending.length : items.length}</span></button>)}
+        <button aria-pressed={view === 'inbox'} onClick={() => navigate('inbox')}>
+          <Inbox/>Posteingang<span>{pending.length}</span></button>
+        <button aria-pressed={view === 'all'} onClick={() => navigate('all')}>
+          <Files/>Alle Dokumente<span>{items.length}</span></button>
       </div>
       <h3>Dokumentarten</h3>
       <div className="navgroup kinds">
         {types.map(t => {
           const Icon = icons[t.id] ?? File
-          return <button key={t.id} aria-pressed={filter === t.id}
+          return <button key={t.id} aria-pressed={view === t.id}
             style={{paddingLeft: 12 + t.ancestors.length * 15}}
-            onClick={() => setFilter(filter === t.id ? 0 : t.id)}>
-            <Icon/>{t.name}<span>{group.filter(d => matches(d, t.id)).length}</span></button>
+            onClick={() => navigate(t.id)}>
+            <Icon/>{t.name}</button>
         })}
       </div>
     </nav>
@@ -98,8 +100,8 @@ function App() {
       </header>
       <section className="overview">
         <div className="heading">
-          <h1>{inbox ? 'Posteingang' : 'Alle Dokumente'} <span>{visible.length}</span></h1>
-          {filter > 0 && <button onClick={() => setFilter(0)}>{type(filter)?.name}<X/></button>}
+          <h1>{view === 'inbox' ? 'Posteingang' : view === 'all' ? 'Alle Dokumente' : 'Freigegebene Dokumente'} <span>{visible.length}</span></h1>
+          {typeof view === 'number' && <button onClick={() => setView('all')}>{type(view)?.name}<X/></button>}
           {visible.length > 1 && <button className="sort" onClick={() => sort(!oldest)}><ArrowDownUp/>{oldest ? 'Älteste' : 'Neueste'} zuerst</button>}
         </div>
         {error && <p role="alert">{error}</p>}
@@ -111,8 +113,8 @@ function App() {
             <span>{type(d.typeId)?.name}</span><span>{date(d.created)}</span>
             {d.reviewedAt ? <Check aria-label="Freigegeben"/> : <ChevronRight/>}
           </button>)}
-        </div> : query || filter ? <div className="empty"><Search/><h2>Keine Treffer</h2>
-          <button onClick={() => {search(''); setFilter(0)}}>Filter zurücksetzen</button></div> :
+        </div> : query || typeof view === 'number' ? <div className="empty"><Search/><h2>Keine Treffer</h2>
+          <button onClick={() => navigate(query ? view : 'all')}>{query ? 'Suche zurücksetzen' : 'Alle Dokumente'}</button></div> :
           <div className="empty">
             <div className="art" aria-hidden="true"><i/><i/><i><FileText/></i><b><CloudUpload/></b></div>
             <h2>{items.length ? 'Alles abgearbeitet' : 'Dein erstes Dokument'}</h2>

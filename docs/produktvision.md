@@ -94,6 +94,33 @@ eingebetteter Dokument-Viewer ist ein zentraler Teil des Zielbilds.
 Je nach Bildschirmgröße und Aufgabe sollen sich Vorschau und Metadatenerfassung
 gleichzeitig anzeigen lassen und unterschiedlich viel Platz einnehmen können.
 
+### Startseite
+
+Blazingdocs soll beim Start immer zuerst die Übersicht zeigen, unabhängig
+vom Füllstand des Posteingangs. Von dort sollen Nutzer Dokumente direkt
+ablegen und wiederfinden können.
+
+- **Suche** – Ein zentrales Suchfeld führt zur Suche im gesamten Bestand.
+  Später sollen sich Volltextsuche und Metadatenfilter kombinieren lassen.
+- **Ablage** – Dateien lassen sich per Schaltfläche oder Drag-and-drop
+  hochladen. Beim ersten Start mit leerem Archiv steht der Upload im Vordergrund.
+- **Posteingang** – Die Zahl der offenen Dokumente führt direkt zum
+  Posteingang. Ist alles abgearbeitet, genügt ein dezenter Hinweis.
+- **Angepinnt** – Häufig benötigte Dokumente lassen sich in der
+  Dokumentansicht anpinnen und wieder lösen. Der Bereich erscheint mit dem
+  ersten Pin.
+- **Gespeicherte Suchen** – Benannte Suchabfragen erhalten einen eigenen
+  Bereich getrennt von den Dokumenten-Pins. Beim Öffnen zeigt etwa
+  „Rechnungen fürs Auto“ alle aktuell passenden Dokumente.
+- **Zuletzt geöffnet** – Eine kurze Liste führt direkt zu den zuletzt
+  angesehenen Dokumenten. Maßgeblich ist das letzte Öffnen, auch wenn am
+  Dokument nichts geändert wurde.
+
+Mit Einführung von Benutzerkonten sollen Pins und Verlauf für jeden
+angemeldeten Nutzer persönlich sein. Damit die Übersicht auch auf einem
+Raspberry Pi mit Dateispeicher auf dem NAS schnell lädt, soll sie zunächst
+ohne PDF-Vorschaubilder und aufwendige Statistiken auskommen.
+
 ## Technische Ausgangslage und Entwicklungsrichtung
 
 - Das Backend verwendet C# mit .NET 11 und EF Core 11.
