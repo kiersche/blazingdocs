@@ -13,5 +13,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDocumentApplicationService, DocumentApplicationService>();
         services.AddScoped<IDocumentImportApplicationService, DocumentImportApplicationService>();
         services.AddScoped<IDocumentTypeApplicationService, DocumentTypeApplicationService>();
+        services.AddScoped<IPropertyFieldApplicationService, PropertyFieldApplicationService>();
+        services.AddScoped<Categories.ICategoryApplicationService, Categories.CategoryApplicationService>();
+        services.AddScoped<PhysicalDocuments.IPhysicalDocumentContainerApplicationService, PhysicalDocuments.PhysicalDocumentContainerApplicationService>();
     }
 }

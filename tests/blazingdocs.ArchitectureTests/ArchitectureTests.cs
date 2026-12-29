@@ -32,6 +32,30 @@ internal static class ArchitectureTests
 
         foreach (Type controller in Server.GetTypes().Where(type => type.IsSubclassOf(typeof(ControllerBase))))
         {
+            RouteAttribute? route = controller.GetCustomAttribute<RouteAttribute>();
+            Require(route is not null && System.Text.RegularExpressions.Regex.IsMatch(route.Template,
+                @"^api/[a-z]+(-[a-z]+)*s(/\{[a-zA-Z]+:int\}/[a-z]+(-[a-z]+)*s)*$"),
+                $"{controller.Name} must use a plural resource route in kebab-case.");
+            foreach (MethodInfo action in controller.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
+            {
+                foreach (ParameterInfo parameter in action.GetParameters().Where(item => item.ParameterType.Assembly == Contracts))
+                    Require(parameter.ParameterType.Name.EndsWith("RequestContract"), $"{action.Name} needs a request contract.");
+                Type result = action.ReturnType;
+                while (result.IsGenericType && (result.GetGenericTypeDefinition() == typeof(Task<>) ||
+                    result.GetGenericTypeDefinition() == typeof(ActionResult<>)))
+                    result = result.GetGenericArguments()[0];
+                if (result.Assembly == Contracts)
+                    Require(result.Name.EndsWith("ResponseContract"), $"{action.Name} needs a response contract.");
+
+                if (action.Name.StartsWith("Create"))
+                    Require(action.IsDefined(typeof(HttpPostAttribute)), $"{action.Name} must use POST.");
+                if (action.Name.StartsWith("Update") && !action.Name.EndsWith("AndReviewAsync"))
+                    Require(action.IsDefined(typeof(HttpPutAttribute)), $"{action.Name} must use PUT.");
+                if (action.Name.StartsWith("Query"))
+                    Require(action.GetCustomAttribute<HttpPostAttribute>()?.Template == "query",
+                        $"{action.Name} must use POST on the query subroute.");
+            }
+
             foreach (ParameterInfo parameter in controller.GetConstructors().SelectMany(ctor => ctor.GetParameters()))
             {
                 Type dependency = parameter.ParameterType;

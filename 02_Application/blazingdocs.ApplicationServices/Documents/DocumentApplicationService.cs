@@ -13,6 +13,12 @@ internal sealed class DocumentApplicationService(
     IFileRepository fileRepository,
     IDateTimeProvider dateTimeProvider) : IDocumentApplicationService
 {
+    public Task<DocumentListItem[]> QueryDocumentsAsync(DocumentQuery query, CancellationToken cancellationToken)
+    {
+        query.ValidateQuery();
+        return documentRepository.QueryDocumentsAsync(query, cancellationToken);
+    }
+
     public Task<DocumentListItem[]> GetDocumentsAsync(CancellationToken cancellationToken)
     {
         return documentRepository.GetDocumentsAsync(cancellationToken);
@@ -46,7 +52,7 @@ internal sealed class DocumentApplicationService(
         Document updatedDocument = document.UpdateDocumentMetadata(update, documentTypes, modifiedTime);
         if (review) updatedDocument = updatedDocument.ReviewDocument(modifiedTime);
         return await documentRepository.UpdateDocumentAsync(
-            updatedDocument, update.ExpectedDocumentModifiedTime, cancellationToken);
+            updatedDocument, update.ExpectedDocumentModifiedTime, update, cancellationToken);
     }
 
     public Task<Document?> ReviewDocumentAsync(DocumentId documentId,
@@ -71,7 +77,7 @@ internal sealed class DocumentApplicationService(
         Document updatedDocument = review
             ? document.ReviewDocument(modifiedTime)
             : document.RevokeDocumentReview(modifiedTime);
-        return await documentRepository.UpdateDocumentAsync(updatedDocument, expectedModifiedTime, cancellationToken);
+        return await documentRepository.UpdateDocumentAsync(updatedDocument, expectedModifiedTime, null, cancellationToken);
     }
 
     public async Task<DocumentFile?> OpenDocumentFileAsync(DocumentId documentId, CancellationToken cancellationToken)

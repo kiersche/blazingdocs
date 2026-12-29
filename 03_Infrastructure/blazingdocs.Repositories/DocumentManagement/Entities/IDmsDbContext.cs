@@ -7,6 +7,7 @@ namespace blazingdocs.core.Model;
 
 public interface IDmsDbContext
 {
+    Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade Database { get; }
     DbSet<Category> Categories { get; }
     DbSet<Document> Documents { get; }
     DbSet<DocumentType> DocumentTypes { get; }

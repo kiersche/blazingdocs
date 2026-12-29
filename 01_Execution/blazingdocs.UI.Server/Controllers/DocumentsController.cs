@@ -20,6 +20,14 @@ public class DocumentsController(
 {
     private static readonly IContentTypeProvider ContentTypeProvider = new FileExtensionContentTypeProvider();
 
+    [HttpPost("query")]
+    public async Task<DocumentsResponseContract> QueryDocumentsAsync(
+        DocumentQueryRequestContract request, CancellationToken cancellationToken)
+    {
+        return DocumentsResponseContract.FromDomain(
+            await documentApplicationService.QueryDocumentsAsync(request.ToDomain(), cancellationToken));
+    }
+
     [HttpGet]
     public async Task<DocumentsResponseContract> GetDocumentsAsync(CancellationToken cancellationToken)
     {

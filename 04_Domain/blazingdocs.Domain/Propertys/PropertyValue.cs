@@ -22,6 +22,16 @@ public record PropertyValue(
         {
             case PropertyType.Text when !inputText.Contains('\0'):
                 return new(propertyValueId, TextValue: new(inputText));
+            case PropertyType.Number when int.TryParse(inputText, NumberStyles.Integer, culture, out int number):
+                return new(propertyValueId, NumberValue: new(number));
+            case PropertyType.Float when float.TryParse(inputText.Replace(',', '.'), NumberStyles.Float, culture,
+                out float floatingPoint) && float.IsFinite(floatingPoint):
+                return new(propertyValueId, FloatValue: new(floatingPoint));
+            case PropertyType.DateTime when DateTimeOffset.TryParseExact(inputText,
+                ["yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'"],
+                culture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTimeOffset timestamp)
+                && timestamp.Ticks % 10 == 0:
+                return new(propertyValueId, DateTimeValue: new(timestamp));
             case PropertyType.Date when DateOnly.TryParseExact(inputText, "yyyy-MM-dd",
                 culture, DateTimeStyles.None, out DateOnly calendarDate):
                 return new(propertyValueId, DateValue: new(calendarDate));

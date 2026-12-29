@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using blazingdocs.Repositories.Files;
 using System.IO;
+using Microsoft.AspNetCore.Http;
 
 namespace blazingdocs.UI.Server;
 
@@ -40,6 +41,26 @@ public class Program
         }
 
         app.UseHttpsRedirection();
+
+        app.Use(async (context, next) =>
+        {
+            try
+            {
+                await next(context);
+            }
+            catch (Domain.Documents.DocumentValidationException exception)
+            {
+                await Results.BadRequest(exception.Message).ExecuteAsync(context);
+            }
+            catch (Domain.CatalogEntryNotFoundException exception)
+            {
+                await Results.NotFound(exception.Message).ExecuteAsync(context);
+            }
+            catch (Domain.CatalogConflictException exception)
+            {
+                await Results.Conflict(exception.Message).ExecuteAsync(context);
+            }
+        });
 
         app.UseStaticFiles();
 

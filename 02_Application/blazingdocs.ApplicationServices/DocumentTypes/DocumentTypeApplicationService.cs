@@ -12,4 +12,24 @@ internal sealed class DocumentTypeApplicationService(IDocumentTypeRepository doc
     {
         return documentTypeRepository.GetDocumentTypesAsync(cancellationToken);
     }
+
+    public Task<DocumentTypeDefinition> GetDocumentTypeAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken)
+    {
+        return documentTypeRepository.GetDocumentTypeAsync(documentTypeId, cancellationToken);
+    }
+
+    public Task<DocumentType> CreateDocumentTypeAsync(DocumentType documentType, CancellationToken cancellationToken)
+    {
+        return documentTypeRepository.CreateDocumentTypeAsync(documentType, cancellationToken);
+    }
+
+    public Task<DocumentType> UpdateDocumentTypeAsync(DocumentType documentType, CancellationToken cancellationToken)
+    {
+        return documentTypeRepository.UpdateDocumentTypeAsync(documentType, cancellationToken);
+    }
+
+    public Task DeleteDocumentTypeAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken)
+    {
+        return documentTypeRepository.DeleteDocumentTypeAsync(documentTypeId, cancellationToken);
+    }
 }

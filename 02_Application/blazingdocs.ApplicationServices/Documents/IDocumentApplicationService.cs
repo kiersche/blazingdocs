@@ -7,6 +7,7 @@ namespace blazingdocs.ApplicationServices.Documents;
 public interface IDocumentApplicationService
 {
     Task<DocumentListItem[]> GetDocumentsAsync(CancellationToken cancellationToken);
+    Task<DocumentListItem[]> QueryDocumentsAsync(DocumentQuery query, CancellationToken cancellationToken);
     Task<Document?> GetDocumentAsync(DocumentId documentId, CancellationToken cancellationToken);
     Task<Document?> UpdateDocumentMetadataAsync(DocumentId documentId,
         DocumentMetadataUpdate update, CancellationToken cancellationToken);

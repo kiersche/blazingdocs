@@ -4,7 +4,7 @@ using blazingdocs.Domain.Propertys;
 
 namespace blazingdocs.Contracts.DocumentTypes;
 
-public sealed class PropertyFieldContract
+public sealed class PropertyFieldResponseContract
 {
     [JsonPropertyName("id")]
     public required int PropertyFieldId { get; init; }
@@ -29,7 +29,7 @@ public sealed class PropertyFieldContract
         new(DisplayOrder));
     }
 
-    public static PropertyFieldContract FromDomain(PropertyField propertyField)
+    public static PropertyFieldResponseContract FromDomain(PropertyField propertyField)
     {
         return new()
         {

@@ -21,18 +21,27 @@ public sealed class DocumentResponseContract
     [JsonPropertyName("reviewed")]
     public required bool IsDocumentReviewed { get; init; }
 
+    public int[]? CategoryIds { get; init; }
+    public PaperLocationContract? Paper { get; init; }
+
     public DocumentMetadataUpdate ToDomain()
     {
         return new(
         new(DocumentTypeId),
         PropertyFieldValues.Select(pair => new PropertyInput(new(pair.Key), new(pair.Value))).ToArray(),
-        new(DocumentModifiedTime));
+        new(DocumentModifiedTime),
+        CategoryIds?.Select(categoryId => new Domain.CategoryId(categoryId)).ToArray(),
+        Paper?.ToDomain());
     }
 
     public static DocumentResponseContract FromDomain(Document document)
     {
         return new()
         {
+            CategoryIds = document.Categories.Select(category => category.CategoryId.Value).Order().ToArray(),
+            Paper = document.PhysicalDocument is { } paper
+                ? PaperLocationContract.FromDomain(new(paper.PhysicalDocumentContainer.PhysicalDocumentContainerId, paper.IndexInContainer))
+                : null,
             DocumentTypeId = document.DocumentType.DocumentTypeId.Value,
             PropertyFieldValues = document.Properties.ToDictionary(
             property => property.PropertyField.PropertyFieldId.Value,

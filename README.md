@@ -13,8 +13,8 @@ dotnet build blazingdocs.slnx -c Release
 Der Solution-Build führt die [Architekturtests](tests/blazingdocs.ArchitectureTests/ArchitectureTests.cs)
 automatisch aus. Sie prüfen unter anderem Schichtabhängigkeiten, die injizierten
 Controller-Dienste, Mapping-Methoden, implizite Konvertierungen und die Signaturen
-asynchroner Methoden. Dafür ist keine laufende Datenbank nötig. Der separate
-API-Test ist im Abschnitt „Posteingang“ beschrieben.
+asynchroner Methoden sowie die Benennung der HTTP-Contracts. Dafür ist keine
+laufende Datenbank nötig. Die API-Tests sind im Abschnitt „Posteingang“ beschrieben.
 
 ### PostgreSQL 19 mit Docker Compose
 
@@ -110,12 +110,17 @@ und Freigabe gemeinsam. Alle vier Anfragen enthalten den zuletzt gelesenen
 Die Migration `DocumentInbox` liefert die Dokumentarten und Felder mit. IDs
 1 bis 99 sind für mitgelieferte Definitionen reserviert. PostgreSQL generiert
 bei beiden Tabellen IDs ab 100. Explizite IDs bleiben für Migrationen möglich.
-Die Anwendung bietet keine Schreib-API für Definitionen an.
+Die [HTTP-API](docs/http-api.md) unterstützt die Verwaltung von Dokumentarten,
+Feldern, Kategorien und Ablageorten sowie die kombinierte Dokumentensuche.
+Die Basis-Dokumentart und ihre Felddefinitionen bleiben geschützt.
 
-Der API-Test `node tests/inbox.mjs http://127.0.0.1:5182` erwartet einen
-separaten Testserver mit eigener migrierter Datenbank und eigenem Speicherpfad.
-Er legt zwei Beispiel-PDFs sowie Dateien mit bekannter, unbekannter und
-fehlender Endung an und lässt sie zur manuellen Prüfung stehen.
+Beide API-Tests erwarten einen separaten Testserver mit eigener migrierter
+Datenbank und eigenem Speicherpfad. Sie hinterlassen Testdokumente.
+
+- `node tests/inbox.mjs http://127.0.0.1:5182` prüft Import, Download,
+  Bearbeitung und Freigabe mit PDFs und weiteren Dateiformaten.
+- `node tests/catalog.mjs http://127.0.0.1:5182` prüft Verwaltung, Vererbung,
+  Zuordnungen, kombinierte Suche und konkurrierende Schreibzugriffe.
 
 ### Frontend und Publish
 

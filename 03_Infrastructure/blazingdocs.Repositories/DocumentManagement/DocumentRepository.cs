@@ -16,12 +16,56 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
     IDocumentTypeRepository documentTypeRepository, IDateTimeProvider dateTimeProvider)
     : IDocumentRepository
 {
-    public async Task<DocumentListItem[]> GetDocumentsAsync(CancellationToken cancellationToken)
+    public Task<DocumentListItem[]> GetDocumentsAsync(CancellationToken cancellationToken)
     {
-        return await dbContext.Documents.AsNoTracking()
-            .Where(document => document.Files.Any())
-            .OrderByDescending(document => document.DocumentCreatedTime).ThenByDescending(document => document.DocumentId)
-            .Select(document => DocumentListItemAssembler.ToDomain(
+        return LoadDocumentListAsync(dbContext.Documents, null, cancellationToken);
+    }
+
+    public async Task<DocumentListItem[]> QueryDocumentsAsync(DocumentQuery query, CancellationToken cancellationToken)
+    {
+        IQueryable<core.Model.Document> documents = dbContext.Documents;
+        if (query.TypeId is { } typeId)
+        {
+            DocumentTypeDefinition[] types = await documentTypeRepository.GetDocumentTypesAsync(cancellationToken);
+            int[] typeIds = types.Where(type => type.DocumentTypeId == typeId || type.AncestorDocumentTypeIds.Contains(typeId))
+                .Select(type => type.DocumentTypeId.Value).ToArray();
+            documents = documents.Where(document => typeIds.Contains(document.DocumentTypeId ?? DocumentSchema.Root));
+        }
+        if (query.Reviewed is { } reviewed)
+            documents = documents.Where(document => document.DocumentReviewedTime.HasValue == reviewed.Value);
+        if (query.ContainerId is { } containerId)
+            documents = documents.Where(document => document.PhysicalDocument != null &&
+                document.PhysicalDocument.PhysicalDocumentContainerId == containerId.Value);
+        if (query.CategoryIds.Length > 0)
+        {
+            int[] categoryIds = query.CategoryIds.Select(category => category.Value).ToArray();
+            documents = documents.Where(document => document.Categories.Count(category =>
+                categoryIds.Contains(category.CategoryId)) == categoryIds.Length);
+        }
+        if (query.DateFrom is { } dateFrom)
+            documents = documents.Where(document => document.Properties.Any(property =>
+                property.PropertyFieldId == DocumentSchema.DocumentDate && property.PropertyValue!.DateValue >= dateFrom.Value));
+        if (query.DateTo is { } dateTo)
+            documents = documents.Where(document => document.Properties.Any(property =>
+                property.PropertyFieldId == DocumentSchema.DocumentDate && property.PropertyValue!.DateValue <= dateTo.Value));
+        if (query.Text is { } text)
+        {
+            string pattern = "%" + text.Value.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_") + "%";
+            documents = documents.Where(document =>
+                EF.Functions.ILike(document.DocumentType!.DocumentTypeName, pattern, "!") ||
+                document.Files.Any(file => EF.Functions.ILike(file.OriginalFilename, pattern, "!")) ||
+                document.Properties.Any(property => EF.Functions.ILike(property.PropertyValue!.TextValue!, pattern, "!")));
+        }
+        return await LoadDocumentListAsync(documents, query, cancellationToken);
+    }
+
+    private static Task<DocumentListItem[]> LoadDocumentListAsync(IQueryable<core.Model.Document> documents,
+        DocumentQuery? query, CancellationToken cancellationToken)
+    {
+        documents = documents.AsNoTracking().Where(document => document.Files.Any())
+            .OrderByDescending(document => document.DocumentCreatedTime).ThenByDescending(document => document.DocumentId);
+        if (query is not null) documents = documents.Skip(query.Offset).Take(query.Limit);
+        return documents.Select(document => DocumentListItemAssembler.ToDomain(
                 document.DocumentId,
                 document.DocumentTypeId ?? DocumentSchema.Root,
                 document.Files.OrderBy(file => file.FileId).First().OriginalFilename,
@@ -67,7 +111,7 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
     }
 
     public async Task<DomainDocument> UpdateDocumentAsync(DomainDocument updatedDocument,
-        DocumentModifiedTime expectedModifiedTime, CancellationToken cancellationToken)
+        DocumentModifiedTime expectedModifiedTime, DocumentMetadataUpdate? metadata, CancellationToken cancellationToken)
     {
         DocumentId documentId = updatedDocument.DocumentId;
         core.Model.Document? document = await dbContext.Documents.FindAsync([documentId.Value], cancellationToken);
@@ -86,6 +130,31 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
             if (property.PropertyValue is not null) dbContext.PropertyValues.Remove(property.PropertyValue);
         }
 
+        if (metadata?.CategoryIds is { } categoryIds)
+        {
+            int[] selectedIds = categoryIds.Select(categoryId => categoryId.Value).Distinct().ToArray();
+            core.Model.Category[] categories = await dbContext.Categories
+                .Where(category => selectedIds.Contains(category.CategoryId)).ToArrayAsync(cancellationToken);
+            if (categories.Length != selectedIds.Length)
+                throw new DocumentValidationException("Unbekannte Kategorie.");
+            document.Categories = categories.ToList();
+        }
+        if (metadata?.Paper is { } location)
+        {
+            location.ValidateLocation();
+            if (location.ContainerId is null)
+                document.PhysicalDocument = null;
+            else
+            {
+                core.Model.PhysicalDocumentContainer container = await dbContext.PhysicalDocumentContainers
+                    .FindAsync([location.ContainerId.Value], cancellationToken)
+                    ?? throw new DocumentValidationException("Unbekannter Ablageort.");
+                document.PhysicalDocument ??= new();
+                document.PhysicalDocument.PhysicalDocumentContainer = container;
+                document.PhysicalDocument.IndexInContainer = location.Index?.Value;
+            }
+        }
+
         DocumentAssembler.ApplyDocumentMetadata(document, updatedDocument);
         try
         {
@@ -95,8 +164,16 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
         {
             throw new DocumentConflictException(documentId, conflict);
         }
+        catch (DbUpdateException exception) when (exception.InnerException is Npgsql.PostgresException
+            { SqlState: Npgsql.PostgresErrorCodes.ForeignKeyViolation or Npgsql.PostgresErrorCodes.UniqueViolation
+                or Npgsql.PostgresErrorCodes.DeadlockDetected })
+        {
+            throw new DocumentConflictException(documentId, exception);
+        }
         return updatedDocument with
         {
+            Categories = document.Categories.Select(category => category.ToDomain()).ToArray(),
+            PhysicalDocument = document.PhysicalDocument?.ToDomain(),
             Properties = DocumentAssembler.ToDomainProperties(document.Properties, updatedDocument.DocumentType)
         };
     }

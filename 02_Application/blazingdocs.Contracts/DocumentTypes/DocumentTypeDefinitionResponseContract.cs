@@ -4,7 +4,7 @@ using blazingdocs.Domain.DocumentTypes;
 
 namespace blazingdocs.Contracts.DocumentTypes;
 
-public sealed class DocumentTypeContract
+public sealed class DocumentTypeDefinitionResponseContract
 {
     [JsonPropertyName("id")]
     public required int DocumentTypeId { get; init; }
@@ -19,7 +19,7 @@ public sealed class DocumentTypeContract
     public required int[] AncestorDocumentTypeIds { get; init; }
 
     [JsonPropertyName("fields")]
-    public required PropertyFieldContract[] PropertyFields { get; init; }
+    public required PropertyFieldResponseContract[] PropertyFields { get; init; }
 
     public DocumentTypeDefinition ToDomain()
     {
@@ -31,7 +31,7 @@ public sealed class DocumentTypeContract
         PropertyFields.Select(field => field.ToDomain()).ToArray());
     }
 
-    public static DocumentTypeContract FromDomain(DocumentTypeDefinition documentTypeDefinition)
+    public static DocumentTypeDefinitionResponseContract FromDomain(DocumentTypeDefinition documentTypeDefinition)
     {
         return new()
         {
@@ -39,7 +39,7 @@ public sealed class DocumentTypeContract
             DocumentTypeName = documentTypeDefinition.DocumentTypeName.Value,
             ParentDocumentTypeId = documentTypeDefinition.ParentDocumentTypeId?.Value,
             AncestorDocumentTypeIds = documentTypeDefinition.AncestorDocumentTypeIds.Select(documentTypeId => documentTypeId.Value).ToArray(),
-            PropertyFields = documentTypeDefinition.PropertyFields.Select(PropertyFieldContract.FromDomain).ToArray()
+            PropertyFields = documentTypeDefinition.PropertyFields.Select(PropertyFieldResponseContract.FromDomain).ToArray()
         };
     }
 }

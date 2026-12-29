@@ -26,6 +26,8 @@ Projektdateien. Build, Start und lokale Konfiguration sind in der [README.md](RE
 
 ## C#-Konventionen der aktiven Solution
 
+- Verwende in allen `.cs`-Dateien durchgehend CRLF. Prüfe nach dem Bearbeiten
+  die Zeilenenden der gesamten Datei, auch bei kleinen Änderungen.
 - Pro Datei genau ein Typ mit gleichnamiger Datei und file-scoped Namespace.
   Historische EF-Migrationen und generierten Code unverändert lassen.
 - Methoden auch bei nur einer Anweisung mit geschweiften Klammern schreiben.

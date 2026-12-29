@@ -4,7 +4,7 @@ using blazingdocs.Domain.DocumentTypes;
 
 namespace blazingdocs.Contracts.DocumentTypes;
 
-public sealed class DocumentTypesResponseContract : List<DocumentTypeContract>
+public sealed class DocumentTypesResponseContract : List<DocumentTypeDefinitionResponseContract>
 {
     public DocumentTypeDefinition[] ToDomain()
     {
@@ -13,6 +13,6 @@ public sealed class DocumentTypesResponseContract : List<DocumentTypeContract>
 
     public static DocumentTypesResponseContract FromDomain(IEnumerable<DocumentTypeDefinition> documentTypes)
     {
-        return [.. documentTypes.Select(DocumentTypeContract.FromDomain)];
+        return [.. documentTypes.Select(DocumentTypeDefinitionResponseContract.FromDomain)];
     }
 }
