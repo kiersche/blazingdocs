@@ -15,7 +15,10 @@ public sealed class PropertyFieldRequestContract
     public PropertyField ToDomain(int propertyFieldId = 0)
     {
         if (!Enum.TryParse(Type, out PropertyType propertyType) || propertyType.ToString() != Type || !Enum.IsDefined(propertyType))
+        {
             throw new DocumentValidationException("Unbekannter Feldtyp.");
+        }
+
         return new(new(propertyFieldId), new(CatalogRules.ValidateName(Name)), propertyType, new(IsRecommended), new(DisplayOrder));
     }
 

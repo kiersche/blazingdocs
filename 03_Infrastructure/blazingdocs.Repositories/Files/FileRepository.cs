@@ -34,13 +34,16 @@ internal class FileRepository : IFileRepository
         try
         {
             await using (targetFileStream)
+            {
                 await fileContent.CopyToAsync(targetFileStream, cancellationToken);
+            }
         }
         catch
         {
             System.IO.File.Delete(targetFilePath);
             throw;
         }
+
         return relativePath;
     }
 

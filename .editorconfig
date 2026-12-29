@@ -1,2 +1,43 @@
 [*.cs]
 end_of_line = crlf
+
+[{01_Execution,02_Application,03_Infrastructure,04_Domain,tests}/**/*.cs]
+# Kontrollfluss und Leerzeilen
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = error
+dotnet_style_allow_statement_immediately_after_block_experimental = false
+dotnet_diagnostic.IDE2003.severity = error
+dotnet_style_allow_multiple_blank_lines_experimental = false
+dotnet_diagnostic.IDE2000.severity = error
+
+# Methodenkörper und Namespaces
+csharp_style_expression_bodied_methods = false
+dotnet_diagnostic.IDE0022.severity = error
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = error
+
+# Explizite Typen und zieltypisiertes new
+csharp_style_var_for_built_in_types = false
+csharp_style_var_when_type_is_apparent = false
+csharp_style_var_elsewhere = false
+dotnet_diagnostic.IDE0008.severity = error
+csharp_style_implicit_object_creation_when_type_is_apparent = true
+dotnet_diagnostic.IDE0090.severity = error
+
+# Unbenutzte using-Direktiven
+dotnet_diagnostic.IDE0005.severity = error
+
+# CancellationToken an unterstützte Aufrufe weiterreichen
+dotnet_diagnostic.CA2016.severity = error
+
+# Interface-Namen
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = interface_name
+dotnet_naming_rule.interfaces.severity = error
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.interface_name.required_prefix = I
+dotnet_naming_style.interface_name.capitalization = pascal_case
+dotnet_diagnostic.IDE1006.severity = error
+
+[03_Infrastructure/blazingdocs.Repositories/Migrations/*.cs]
+generated_code = true

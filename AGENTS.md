@@ -32,6 +32,10 @@ Projektdateien. Build, Start und lokale Konfiguration sind in der [README.md](RE
   Historische EF-Migrationen und generierten Code unverändert lassen.
 - Methoden auch bei nur einer Anweisung mit geschweiften Klammern schreiben.
   Keine Methodenkörper mit `=>`. Lambdas und Properties bleiben davon unberührt.
+- Auch einzelne Anweisungen in Kontrollstrukturen in geschweifte Klammern setzen.
+  Vor der nächsten Anweisung derselben Ebene nach einem Block eine Leerzeile
+  lassen. Mehrere Leerzeilen hintereinander vermeiden. Stilregeln stehen in
+  [`.editorconfig`](.editorconfig).
 - Variablen möglichst mit explizitem Typ deklarieren, auch bei `foreach`,
   `out` und Dekonstruktionen. `var` nur verwenden, wenn der Typ nicht benennbar
   ist. Bei eindeutigem Zieltyp `TypeName variableName = new();` verwenden,

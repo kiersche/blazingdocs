@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using blazingdocs.Domain;
@@ -45,12 +44,19 @@ internal sealed class DocumentApplicationService(
         DocumentMetadataUpdate update, bool review, CancellationToken cancellationToken)
     {
         Document? document = await GetDocumentAsync(documentId, cancellationToken);
-        if (document is null) return null;
+        if (document is null)
+        {
+            return null;
+        }
 
         DocumentTypeDefinition[] documentTypes = await documentTypeRepository.GetDocumentTypesAsync(cancellationToken);
         DocumentModifiedTime modifiedTime = document.DocumentModifiedTime.NextModifiedTime(dateTimeProvider.Now);
         Document updatedDocument = document.UpdateDocumentMetadata(update, documentTypes, modifiedTime);
-        if (review) updatedDocument = updatedDocument.ReviewDocument(modifiedTime);
+        if (review)
+        {
+            updatedDocument = updatedDocument.ReviewDocument(modifiedTime);
+        }
+
         return await documentRepository.UpdateDocumentAsync(
             updatedDocument, update.ExpectedDocumentModifiedTime, update, cancellationToken);
     }
@@ -71,7 +77,10 @@ internal sealed class DocumentApplicationService(
         DocumentModifiedTime expectedModifiedTime, bool review, CancellationToken cancellationToken)
     {
         Document? document = await GetDocumentAsync(documentId, cancellationToken);
-        if (document is null) return null;
+        if (document is null)
+        {
+            return null;
+        }
 
         DocumentModifiedTime modifiedTime = document.DocumentModifiedTime.NextModifiedTime(dateTimeProvider.Now);
         Document updatedDocument = review

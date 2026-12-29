@@ -1,4 +1,3 @@
-using blazingdocs.Domain;
 using blazingdocs.Domain.DocumentTypes;
 
 namespace blazingdocs.Contracts.DocumentTypes;

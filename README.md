@@ -16,6 +16,26 @@ Controller-Dienste, Mapping-Methoden, implizite Konvertierungen und die Signatur
 asynchroner Methoden sowie die Benennung der HTTP-Contracts. Dafür ist keine
 laufende Datenbank nötig. Die API-Tests sind im Abschnitt „Posteingang“ beschrieben.
 
+### C#-Stil
+
+Die SDK-Analyzer prüfen beim Build die in [`.editorconfig`](.editorconfig)
+als Fehler konfigurierten Regeln der aktiven Solution. Dazu gehören Klammern
+auch bei einzelnen Anweisungen und eine Leerzeile zwischen einem Block und der
+nächsten Anweisung derselben Ebene. Die Leerzeilenregeln IDE2000 und IDE2003
+sind experimentell und sollten bei SDK-Upgrades geprüft werden.
+
+```powershell
+# Automatisch korrigierbare Stilfehler beheben
+dotnet format style blazingdocs.slnx --severity error
+# Ohne Änderungen prüfen
+dotnet format style blazingdocs.slnx --severity error --verify-no-changes
+```
+
+Nach dem Ergänzen von Klammern kann ein zweiter Durchlauf für Leerzeilen
+nötig sein. Historische EF-Migrationen und generierter Code bleiben ausgenommen.
+Die weiteren Konventionen in [AGENTS.md](AGENTS.md), etwa fachlich eindeutige
+Namen und ein Typ je gleichnamiger Datei, beim Review prüfen.
+
 ### PostgreSQL 19 mit Docker Compose
 
 Die gemeinsame `compose.yaml` enthält bisher nur PostgreSQL. Backend und React-Client

@@ -17,8 +17,15 @@ public static class DocumentTypeAssembler
 
         DocumentTypeDefinition ResolveDocumentType(DocumentTypeId documentTypeId)
         {
-            if (resolvedTypes.TryGetValue(documentTypeId, out DocumentTypeDefinition? cachedType)) return cachedType;
-            if (!visitingTypes.Add(documentTypeId)) throw new InvalidOperationException("Zyklus in den Dokumentarten.");
+            if (resolvedTypes.TryGetValue(documentTypeId, out DocumentTypeDefinition? cachedType))
+            {
+                return cachedType;
+            }
+
+            if (!visitingTypes.Add(documentTypeId))
+            {
+                throw new InvalidOperationException("Zyklus in den Dokumentarten.");
+            }
 
             DocumentType documentType = typesById[documentTypeId];
             DocumentTypeDefinition? parentType = documentType.ParentDocumentTypeId is { } parentId ? ResolveDocumentType(parentId) : null;
@@ -35,7 +42,9 @@ public static class DocumentTypeAssembler
             }
 
             foreach (PropertyField field in documentType.PropertyFields)
+            {
                 propertyFields.Add(field.PropertyFieldId, field);
+            }
 
             visitingTypes.Remove(documentTypeId);
             return resolvedTypes[documentTypeId] = new(

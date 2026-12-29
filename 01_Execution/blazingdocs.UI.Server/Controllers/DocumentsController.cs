@@ -48,7 +48,9 @@ public class DocumentsController(
         [FromForm(Name = "file")] IFormFile uploadedFile, CancellationToken cancellationToken)
     {
         if (Request.Headers["Sec-Fetch-Site"] == "cross-site")
+        {
             return StatusCode(StatusCodes.Status403Forbidden);
+        }
 
         OriginalFilename originalFilename = new(Path.GetFileName(uploadedFile.FileName.Replace('\\', '/')));
         await using Stream fileContent = uploadedFile.OpenReadStream();
@@ -71,11 +73,16 @@ public class DocumentsController(
         try
         {
             DocumentFile? documentFile = await documentApplicationService.OpenDocumentFileAsync(new(documentId), cancellationToken);
-            if (documentFile is null) return NotFound();
+            if (documentFile is null)
+            {
+                return NotFound();
+            }
 
             string originalFilename = documentFile.OriginalFilename.Value;
             if (!ContentTypeProvider.TryGetContentType(originalFilename, out string? mimeType))
+            {
                 mimeType = "application/octet-stream";
+            }
 
             Response.Headers.XContentTypeOptions = "nosniff";
             Response.Headers.CacheControl = "private, no-store";

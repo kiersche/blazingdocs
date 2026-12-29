@@ -7,6 +7,8 @@ public record PaperLocation(PhysicalDocumentContainerId? ContainerId, IndexInCon
     public void ValidateLocation()
     {
         if (ContainerId is null && Index is not null)
+        {
             throw new DocumentValidationException("Eine Position erfordert einen Ablageort.");
+        }
     }
 }

@@ -2,7 +2,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using blazingdocs.ApplicationServices.PhysicalDocuments;
 using blazingdocs.Contracts.PhysicalDocuments;
-using blazingdocs.Domain;
 using blazingdocs.Domain.PhysicalDocuments;
 using Microsoft.AspNetCore.Mvc;
 

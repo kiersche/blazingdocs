@@ -1,4 +1,3 @@
-using System;
 using blazingdocs.Domain;
 using blazingdocs.Domain.Documents;
 using blazingdocs.Domain.Propertys;
@@ -14,7 +13,10 @@ public sealed class PropertyFieldOverrideRequestContract
     public PropertyFieldOverride ToDomain(int documentTypeId, int propertyFieldId)
     {
         if (Name is null && IsRecommended is null && DisplayOrder is null)
+        {
             throw new DocumentValidationException("Mindestens eine Einstellung ist erforderlich.");
+        }
+
         return new(new(documentTypeId), new(propertyFieldId),
             Name is null ? null : new(CatalogRules.ValidateName(Name)),
             IsRecommended is null ? null : new(IsRecommended.Value),

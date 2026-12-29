@@ -66,11 +66,17 @@ internal static class DocumentAssembler
             Property? existingProperty = document.Properties.SingleOrDefault(item =>
                 item.PropertyFieldId == property.PropertyField.PropertyFieldId.Value);
             if (existingProperty is null)
+            {
                 document.Properties.Add(PropertyAssembler.FromDomain(property, updatedDocument.DocumentId));
+            }
             else if (existingProperty.PropertyValue is null)
+            {
                 existingProperty.PropertyValue = PropertyValue.FromDomain(property.PropertyValue!);
+            }
             else
+            {
                 existingProperty.PropertyValue.ApplyPropertyValue(property.PropertyValue!);
+            }
         }
     }
 }

@@ -66,7 +66,6 @@ public class Program
 
         app.UseRouting();
 
-
         app.MapRazorPages();
         app.MapControllers();
         app.MapFallbackToFile("client/index.html");

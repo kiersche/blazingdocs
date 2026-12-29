@@ -6,7 +6,6 @@ using blazingdocs.core.Model;
 using blazingdocs.Domain;
 using blazingdocs.Domain.DocumentTypes;
 using Microsoft.EntityFrameworkCore;
-using blazingdocs.Domain.Documents;
 
 namespace blazingdocs.Repositories;
 
@@ -16,7 +15,10 @@ internal sealed class DocumentTypeRepository(IDmsDbContext dbContext) : IDocumen
 
     public async Task<DocumentTypeDefinition[]> GetDocumentTypesAsync(CancellationToken cancellationToken)
     {
-        if (documentTypes is not null) return documentTypes;
+        if (documentTypes is not null)
+        {
+            return documentTypes;
+        }
 
         core.Model.DocumentType[] typeEntities = await dbContext.DocumentTypes.AsNoTracking()
             .Include(documentType => documentType.PropertyFields).ToArrayAsync(cancellationToken);

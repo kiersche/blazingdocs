@@ -1,5 +1,3 @@
-using blazingdocs.Domain;
-
 namespace blazingdocs.Contracts;
 
 public sealed class ConfigurationContract

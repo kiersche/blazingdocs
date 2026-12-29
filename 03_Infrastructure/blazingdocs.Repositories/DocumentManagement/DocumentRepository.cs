@@ -31,23 +31,37 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
                 .Select(type => type.DocumentTypeId.Value).ToArray();
             documents = documents.Where(document => typeIds.Contains(document.DocumentTypeId ?? DocumentSchema.Root));
         }
+
         if (query.Reviewed is { } reviewed)
+        {
             documents = documents.Where(document => document.DocumentReviewedTime.HasValue == reviewed.Value);
+        }
+
         if (query.ContainerId is { } containerId)
+        {
             documents = documents.Where(document => document.PhysicalDocument != null &&
                 document.PhysicalDocument.PhysicalDocumentContainerId == containerId.Value);
+        }
+
         if (query.CategoryIds.Length > 0)
         {
             int[] categoryIds = query.CategoryIds.Select(category => category.Value).ToArray();
             documents = documents.Where(document => document.Categories.Count(category =>
                 categoryIds.Contains(category.CategoryId)) == categoryIds.Length);
         }
+
         if (query.DateFrom is { } dateFrom)
+        {
             documents = documents.Where(document => document.Properties.Any(property =>
                 property.PropertyFieldId == DocumentSchema.DocumentDate && property.PropertyValue!.DateValue >= dateFrom.Value));
+        }
+
         if (query.DateTo is { } dateTo)
+        {
             documents = documents.Where(document => document.Properties.Any(property =>
                 property.PropertyFieldId == DocumentSchema.DocumentDate && property.PropertyValue!.DateValue <= dateTo.Value));
+        }
+
         if (query.Text is { } text)
         {
             string pattern = "%" + text.Value.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_") + "%";
@@ -56,6 +70,7 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
                 document.Files.Any(file => EF.Functions.ILike(file.OriginalFilename, pattern, "!")) ||
                 document.Properties.Any(property => EF.Functions.ILike(property.PropertyValue!.TextValue!, pattern, "!")));
         }
+
         return await LoadDocumentListAsync(documents, query, cancellationToken);
     }
 
@@ -64,7 +79,11 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
     {
         documents = documents.AsNoTracking().Where(document => document.Files.Any())
             .OrderByDescending(document => document.DocumentCreatedTime).ThenByDescending(document => document.DocumentId);
-        if (query is not null) documents = documents.Skip(query.Offset).Take(query.Limit);
+        if (query is not null)
+        {
+            documents = documents.Skip(query.Offset).Take(query.Limit);
+        }
+
         return documents.Select(document => DocumentListItemAssembler.ToDomain(
                 document.DocumentId,
                 document.DocumentTypeId ?? DocumentSchema.Root,
@@ -102,7 +121,10 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
             .Include(item => item.Categories)
             .Include(item => item.PhysicalDocument).ThenInclude(paper => paper!.PhysicalDocumentContainer)
             .SingleOrDefaultAsync(item => item.DocumentId == documentId.Value, cancellationToken);
-        if (document is null) return null;
+        if (document is null)
+        {
+            return null;
+        }
 
         int documentTypeId = document.DocumentTypeId ?? DocumentSchema.Root;
         DocumentTypeDefinition documentType = (await documentTypeRepository.GetDocumentTypesAsync(cancellationToken))
@@ -116,18 +138,26 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
         DocumentId documentId = updatedDocument.DocumentId;
         core.Model.Document? document = await dbContext.Documents.FindAsync([documentId.Value], cancellationToken);
         if (document is null || document.DocumentModifiedTime != expectedModifiedTime.Value)
+        {
             throw new DocumentConflictException(documentId);
+        }
 
         CollectionEntry<core.Model.Document, Property> propertyCollection = dbContext.Entry(document).Collection(item => item.Properties);
         if (!propertyCollection.IsLoaded)
+        {
             await propertyCollection.Query().Include(property => property.PropertyValue).LoadAsync(cancellationToken);
+        }
+
         HashSet<int> retainedFields = updatedDocument.Properties.Select(property => property.PropertyField.PropertyFieldId.Value)
             .ToHashSet();
         foreach (Property property in document.Properties.Where(item => !retainedFields.Contains(item.PropertyFieldId)).ToList())
         {
             document.Properties.Remove(property);
             dbContext.Properties.Remove(property);
-            if (property.PropertyValue is not null) dbContext.PropertyValues.Remove(property.PropertyValue);
+            if (property.PropertyValue is not null)
+            {
+                dbContext.PropertyValues.Remove(property.PropertyValue);
+            }
         }
 
         if (metadata?.CategoryIds is { } categoryIds)
@@ -136,14 +166,20 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
             core.Model.Category[] categories = await dbContext.Categories
                 .Where(category => selectedIds.Contains(category.CategoryId)).ToArrayAsync(cancellationToken);
             if (categories.Length != selectedIds.Length)
+            {
                 throw new DocumentValidationException("Unbekannte Kategorie.");
+            }
+
             document.Categories = categories.ToList();
         }
+
         if (metadata?.Paper is { } location)
         {
             location.ValidateLocation();
             if (location.ContainerId is null)
+            {
                 document.PhysicalDocument = null;
+            }
             else
             {
                 core.Model.PhysicalDocumentContainer container = await dbContext.PhysicalDocumentContainers
@@ -170,6 +206,7 @@ internal sealed class DocumentRepository(IDmsDbContext dbContext,
         {
             throw new DocumentConflictException(documentId, exception);
         }
+
         return updatedDocument with
         {
             Categories = document.Categories.Select(category => category.ToDomain()).ToArray(),

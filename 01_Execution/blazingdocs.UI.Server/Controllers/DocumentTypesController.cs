@@ -2,7 +2,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using blazingdocs.ApplicationServices.DocumentTypes;
 using blazingdocs.Contracts.DocumentTypes;
-using blazingdocs.Domain;
 using blazingdocs.Domain.DocumentTypes;
 using Microsoft.AspNetCore.Mvc;
 
