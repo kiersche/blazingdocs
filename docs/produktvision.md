@@ -56,8 +56,15 @@ eines geerbten Felds ändern, etwa „Dokumentdatum“ in „Rechnungsdatum“. 
 und Datentyp bleiben erhalten. Auch Empfehlung und Anzeigereihenfolge lassen
 sich überschreiben. Für jede dieser drei Einstellungen gilt unabhängig der
 nächstgelegene gesetzte Wert in der Vererbungskette.
-Bei der späteren Verwaltung sollen Client und
-Backend die Regeln prüfen und die API verständliche Validierungsfehler liefern.
+Client und Backend sollen die Regeln prüfen und die API verständliche
+Validierungsfehler liefern.
+
+Künftig sollen Felddefinitionen in einem eigenen Katalog unabhängig von
+Dokumentarten existieren. Mehrere Arten sollen dasselbe Feld auch ohne
+gemeinsame Vererbung nutzen können. Beim Anlegen und Bearbeiten einer
+Dokumentart sollen Nutzer vorhandene Felder auswählen oder direkt neue
+anlegen können. Eine Formularvorschau soll die spätere Metadatenerfassung
+auch ohne Beispieldokument zeigen.
 
 ## Posteingang und spätere Bearbeitung
 
@@ -72,8 +79,7 @@ Upload mit optionaler sofortiger Freigabe verfügbar sein.
 
 Beim Wechsel der Dokumentart
 soll die Oberfläche eine Zuordnung der bisherigen Werte zu den neuen Feldern
-vorschlagen. Offen bleibt, ob unabhängige Dokumentarten Felder gemeinsam nutzen
-und ob einzelne Dokumente zusätzliche Felder erhalten können.
+vorschlagen. Offen bleibt, ob einzelne Dokumente zusätzliche Felder erhalten können.
 
 ## Physische Ablage
 
@@ -93,6 +99,13 @@ Suche, Erfassung und Dokumentansicht sollen sich nahtlos anfühlen. Ein gut
 eingebetteter Dokument-Viewer ist ein zentraler Teil des Zielbilds.
 Je nach Bildschirmgröße und Aufgabe sollen sich Vorschau und Metadatenerfassung
 gleichzeitig anzeigen lassen und unterschiedlich viel Platz einnehmen können.
+
+### Einstellungen
+
+Ein eigener Bereich mit separater Navigation bündelt die Verwaltung der
+Archivstruktur und später die technischen Einstellungen in getrennten Gruppen.
+Vom Archiv aus genügt ein einzelner Einstiegspunkt. Die Rückkehr soll die
+zuletzt verwendete Ansicht, Suche und Sortierung erhalten.
 
 ### Startseite
 

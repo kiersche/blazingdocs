@@ -10,11 +10,13 @@ export const titleId = 1, notesId = 3
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch('/api' + path, options)
   if (!response.ok) {
-    const message = await response.text()
+    const body = await response.text()
+    const message = body.startsWith('"') && response.headers.get('content-type')?.includes('application/json')
+      ? JSON.parse(body) as string : body
     throw new Error(response.status === 413 ? 'Datei zu groß.' :
       message.length < 240 && !message.startsWith('{') && message || 'Anfrage fehlgeschlagen (' + response.status + ').')
   }
-  return response.json()
+  return response.status === 204 ? undefined as T : response.json()
 }
 
 export const date = (value: string) => new Date(value).toLocaleString('de-DE', {

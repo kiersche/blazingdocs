@@ -120,6 +120,12 @@ Art einschließlich ihrer Unterarten. „Alle Dokumente“ enthält auch den Pos
 Ein Typwechsel mit wegfallenden Werten erfordert zuerst deren bewusstes
 Entfernen und Speichern. Ein automatisches Mapping ist noch offen.
 
+Unter **Einstellungen → Kategorien** (`#/settings/categories`) lassen sich
+Kategorien auch bei leerem Archiv anlegen, suchen, umbenennen und nach
+Bestätigung löschen. Verwendete Kategorien bleiben vor dem Löschen geschützt.
+**Zum Archiv** führt in derselben Sitzung zur vorherigen Ansicht mit ihrer
+Suche und Sortierung zurück.
+
 Der Client lädt Dokumentarten über `GET /api/document-types` und filtert die
 Liste aus `GET /api/documents` lokal. `PUT /api/documents/{documentId}/metadata`
 ändert nur die Metadaten. Die POST-Aktionen `review` und `revoke-review` am

@@ -1,14 +1,33 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDownUp, BadgeCheck, Check, ChevronRight, CloudUpload, File, Files, FileText,
-  Inbox, Layers, Mail, ReceiptText, Search, Upload, X } from 'lucide-react'
+  Inbox, Layers, Mail, ReceiptText, Search, Settings, Upload, X } from 'lucide-react'
 import { api, date, titleId, type Item, type Kind } from './api'
+import { SettingsArea, categoriesRoute } from './SettingsArea'
 import './style.css'
 
 const Editor = lazy(() => import('./Editor'))
 const icons = [File, FileText, Mail, ReceiptText, File, BadgeCheck]
 type LibraryView = 'inbox' | 'all' | number
 function App() {
+  const [settings, setSettings] = useState(location.hash === categoriesRoute)
+  const [archiveOpened, setArchiveOpened] = useState(!settings)
+  useEffect(() => {
+    function changeArea() {
+      const inSettings = location.hash === categoriesRoute
+      if (!inSettings) setArchiveOpened(true)
+      setSettings(inSettings)
+    }
+    window.addEventListener('hashchange', changeArea)
+    return () => window.removeEventListener('hashchange', changeArea)
+  }, [])
+  return <>
+    {archiveOpened && <div hidden={settings}><Archive/></div>}
+    {settings && <SettingsArea/>}
+  </>
+}
+
+function Archive() {
   const [types, setTypes] = useState<Kind[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [selected, select] = useState<number>()
@@ -69,7 +88,7 @@ function App() {
   return <main className="library" onDragOver={e => { e.preventDefault(); setDrag(true) }}
     onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false) }}
     onDrop={e => { e.preventDefault(); setDrag(false); void upload(e.dataTransfer.files) }}>
-    <nav>
+    <nav aria-label="Archiv">
       <div className="brand"><span><Layers/></span>Blazingdocs</div>
       <div className="navgroup">
         <button aria-pressed={view === 'inbox'} onClick={() => navigate('inbox')}>
@@ -87,6 +106,7 @@ function App() {
             <Icon/>{t.name}</button>
         })}
       </div>
+      <a className="settings-link" href={categoriesRoute}><Settings/>Einstellungen</a>
     </nav>
     <div className="content">
       <header>
