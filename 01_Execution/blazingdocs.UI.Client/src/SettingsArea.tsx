@@ -1,21 +1,30 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Layers, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
+import { ArrowLeft, Layers, ListTree, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
 import { api, type Category } from './api'
+import { FieldCatalog } from './FieldCatalog'
 
 export const categoriesRoute = '#/settings/categories'
+const fieldsRoute = '#/settings/property-fields'
+export function settingsRoute() {
+  const route = location.hash
+  return route === categoriesRoute || route === fieldsRoute ? route : undefined
+}
 type Change = { action: 'create' } | { action: 'rename' | 'delete', category: Category }
 
-export function SettingsArea() {
+export function SettingsArea({route}: {route: string}) {
   return <main className="library settings">
     <nav aria-label="Einstellungen">
       <div className="brand"><span><Layers/></span>Blazingdocs</div>
       <a href="#/"><ArrowLeft/>Zum Archiv</a>
       <h3>Archivstruktur</h3>
-      <a aria-current="page" href={categoriesRoute}><Tags/>Kategorien</a>
+      <div className="navgroup">
+        <a aria-current={route === fieldsRoute ? 'page' : undefined} href={fieldsRoute}><ListTree/>Felder</a>
+        <a aria-current={route === categoriesRoute ? 'page' : undefined} href={categoriesRoute}><Tags/>Kategorien</a>
+      </div>
     </nav>
     <div className="content">
       <header><Settings/><strong>Einstellungen</strong></header>
-      <Categories/>
+      {route === fieldsRoute ? <FieldCatalog/> : <Categories/>}
     </div>
   </main>
 }

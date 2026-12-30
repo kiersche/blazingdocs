@@ -2,7 +2,12 @@ export type Item = {
   id: number, filename: string, title: string | null, created: string, modified: string,
   reviewedAt: string | null, typeId: number
 }
-export type Field = {id: number, name: string, type: string, isRecommended: boolean, displayOrder: number}
+export type FieldDefinition = {
+  id: number, name: string, type: 'Text' | 'Number' | 'Float' | 'Money' | 'Date' | 'DateTime'
+}
+export type Field = FieldDefinition & {
+  isRecommended: boolean, displayOrder: number, sourceDocumentTypeId: number, isInherited: boolean, hasOverride: boolean
+}
 export type Kind = {id: number, name: string, ancestors: number[], fields: Field[]}
 export type Category = {id: number, name: string}
 export type Edit = {

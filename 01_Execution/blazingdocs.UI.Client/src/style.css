@@ -94,30 +94,44 @@ footer p { font-size: 13px; margin-bottom: 10px }
 #category-options [role=option] { cursor: pointer; padding: 9px 13px; overflow-wrap: anywhere }
 #category-options [aria-selected=true], #category-options [role=option]:hover { background: #eaf0ff; color: #234fcb }
 .settings header { color: #43536e }
-.categories { max-width: 960px }
-.categories .heading { justify-content: space-between }
-.categories .search { margin: 16px 20px; width: min(420px, 100% - 40px) }
+.settings .overview { max-width: 960px }
+.settings .heading { justify-content: space-between }
+.settings .search { margin: 16px 20px; width: min(420px, 100% - 40px) }
 .category-row { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding: 12px 20px }
 .category-row strong, .category-row p { flex: 1; overflow-wrap: anywhere; font-weight: 550 }
 .category-row button { color: var(--muted); padding: 11px; border: 0 }
 .category-row .remove:hover { color: #ac2626; background: #fff1f1 }
-.categories b { display: grid; place-items: center; color: var(--blue); background: #eaf0ff; border-radius: 10px; padding: 9px; margin-right: 6px }
+.settings b { display: grid; place-items: center; color: var(--blue); background: #eaf0ff; border-radius: 10px; padding: 9px; margin-right: 6px }
 .categories .empty { min-height: 340px }
 .categories .empty b { padding: 18px; border-radius: 50%; margin: 0 0 6px }
 .categories .empty svg { width: 32px; height: 32px }
 .categories .empty .primary { color: white; border-color: transparent }
-.categories dialog { width: min(420px, 92%); border: none; border-radius: 16px; padding: 24px; color: inherit; overflow-wrap: anywhere }
-.categories dialog::backdrop { background: #17264066 }
-.categories dialog p { margin-top: 14px }
-.categories .actions { margin-top: 24px; justify-content: flex-end }
+.settings dialog { width: min(420px, 92%); border: none; border-radius: 16px; padding: 24px; color: inherit; overflow-wrap: anywhere }
+.settings dialog::backdrop { background: #17264066 }
+.settings dialog p { margin-top: 14px }
+.settings dialog .actions { margin-top: 24px; justify-content: flex-end }
+.field-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) 18px; gap: 12px; align-items: center; padding: 14px 20px; color: var(--muted); text-align: left; width: 100%; overflow-wrap: anywhere; border: 0; border-top: 1px solid var(--line); border-radius: 0 }
+button.field-grid { font-weight: 400 }
+.field-name { display: flex; align-items: center; gap: 7px; color: #172640; font-size: 15px; font-weight: 600 }
+.field-name > svg { width: 15px; color: var(--muted) }
+.field-grid .used { color: #234fcb; font-weight: 550 }
+.field-grid[aria-expanded=true] { background: #eff4ff }
+.field-grid[aria-expanded=true] > svg { transform: rotate(180deg) }
+.field-details { padding: 4px 20px 18px; background: #f7faff; font-size: 14px; overflow-wrap: anywhere }
+.field-details ul { list-style: none; margin: 0; padding: 0 }
+.field-details li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.field-details li span, .field-details p { display: block; color: var(--muted); font-size: 13px }
+.field-details > p, .field-details .actions { margin-top: 14px }
+.field-details .actions { justify-content: flex-start }
+.field-details button:disabled:hover { background: white; color: inherit }
 .danger { color: white; background: #b42c2c; border-color: transparent }
 .danger:hover { color: white; background: #952323 }
 @media (max-width: 900px) {
   nav { display: flex; align-items: center; flex-wrap: wrap }
   nav a { padding: 8px 10px }
-  .settings-link, .settings nav a:first-of-type { order: -1; margin: 0 0 14px auto }
+  .settings-link, .settings nav > a { order: -1; margin: 0 0 14px auto }
   nav .brand { order: -2 }
-  .navgroup, .settings nav [aria-current] { width: 100% }
+  .navgroup { width: 100% }
   .category-row { padding: 9px 12px }
   .library { display: block }
   nav { padding: 12px; border: none }
@@ -138,4 +152,11 @@ footer p { font-size: 13px; margin-bottom: 10px }
   .formScroll { padding: 18px }
   .toolbar { gap: 6px }
   .heading { gap: 6px }
+}
+@media (max-width: 640px) {
+  .field-grid.labels { display: none }
+  .field-grid { grid-template-columns: minmax(0, 1fr) 18px; gap: 3px 8px; padding: 12px 14px }
+  .field-grid > svg { grid-column: 2; grid-row: 1 / 4 }
+  .field-grid > span:not(.field-name) { padding-left: 49px; font-size: 13px }
+  .field-details { padding-inline: 14px }
 }

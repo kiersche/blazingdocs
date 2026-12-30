@@ -126,6 +126,13 @@ Art einschließlich ihrer Unterarten. „Alle Dokumente“ enthält auch den Pos
 Ein Typwechsel mit wegfallenden Werten erfordert zuerst deren bewusstes
 Entfernen und Speichern. Ein automatisches Mapping ist noch offen.
 
+Unter **Einstellungen → Felder** (`#/settings/property-fields`) lassen sich
+Felder anlegen, umbenennen und nach Bestätigung löschen. Der Datentyp steht
+nach dem Anlegen fest. Die Suche findet auch lokale Anzeigenamen, Datentypen
+und Dokumentarten. Eine aufgeklappte Zeile zeigt die direkten und geerbten
+Verwendungen sowie lokale Anpassungen. Basisfelder sind geschützt und
+zugeordnete Felder können erst nach Entfernen aller Zuordnungen gelöscht werden.
+
 Unter **Einstellungen → Kategorien** (`#/settings/categories`) lassen sich
 Kategorien auch bei leerem Archiv anlegen, suchen, umbenennen und nach
 Bestätigung löschen. Verwendete Kategorien bleiben vor dem Löschen geschützt.

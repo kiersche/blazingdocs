@@ -3,18 +3,18 @@ import { createRoot } from 'react-dom/client'
 import { ArrowDownUp, BadgeCheck, Check, ChevronRight, CloudUpload, File, Files, FileText,
   Inbox, Layers, Mail, ReceiptText, Search, Settings, Upload, X } from 'lucide-react'
 import { api, date, titleId, type Item, type Kind } from './api'
-import { SettingsArea, categoriesRoute } from './SettingsArea'
+import { SettingsArea, categoriesRoute, settingsRoute } from './SettingsArea'
 import './style.css'
 
 const Editor = lazy(() => import('./Editor'))
 const icons = [File, FileText, Mail, ReceiptText, File, BadgeCheck]
 type LibraryView = 'inbox' | 'all' | number
 function App() {
-  const [settings, setSettings] = useState(location.hash === categoriesRoute)
+  const [settings, setSettings] = useState(settingsRoute)
   const [archiveOpened, setArchiveOpened] = useState(!settings)
   useEffect(() => {
     function changeArea() {
-      const inSettings = location.hash === categoriesRoute
+      const inSettings = settingsRoute()
       if (!inSettings) setArchiveOpened(true)
       setSettings(inSettings)
     }
@@ -22,12 +22,12 @@ function App() {
     return () => window.removeEventListener('hashchange', changeArea)
   }, [])
   return <>
-    {archiveOpened && <div hidden={settings}><Archive/></div>}
-    {settings && <SettingsArea/>}
+    {archiveOpened && <div hidden={!!settings}><Archive active={!settings}/></div>}
+    {settings && <SettingsArea route={settings}/>}
   </>
 }
 
-function Archive() {
+function Archive({active}: {active: boolean}) {
   const [types, setTypes] = useState<Kind[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [selected, select] = useState<number>()
@@ -46,7 +46,19 @@ function Archive() {
     } catch { setError('Dokumente konnten nicht geladen werden. Bitte Server und Datenbank prüfen.') }
     finally { setStatus('') }
   }
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    if (!active) return
+    if (!types.length) {
+      void load()
+      return
+    }
+    // Field names can change in settings without changing the document list.
+    const controller = new AbortController()
+    api<Kind[]>('/document-types', {signal: controller.signal}).then(setTypes).catch(() => {
+      if (!controller.signal.aborted) setError('Dokumentarten konnten nicht aktualisiert werden.')
+    })
+    return () => controller.abort()
+  }, [active])
   function navigate(target: LibraryView) {
     setView(target)
     search('')
