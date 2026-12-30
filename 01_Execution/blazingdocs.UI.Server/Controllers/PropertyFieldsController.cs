@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using blazingdocs.ApplicationServices.DocumentTypes;
@@ -9,92 +8,54 @@ using Microsoft.AspNetCore.Mvc;
 namespace blazingdocs.UI.Server.Controllers;
 
 [ApiController]
-[Route("api/document-types/{documentTypeId:int}/property-fields")]
+[Route("api/property-fields")]
 public class PropertyFieldsController(IPropertyFieldApplicationService propertyFieldApplicationService) : ControllerBase
 {
     [HttpGet]
-    public async Task<PropertyFieldsResponseContract> GetPropertyFieldsAsync(int documentTypeId, CancellationToken cancellationToken)
+    public async Task<PropertyFieldsResponseContract> GetPropertyFieldsAsync(CancellationToken cancellationToken)
     {
         return PropertyFieldsResponseContract.FromDomain(
-            await propertyFieldApplicationService.GetPropertyFieldsAsync(new(documentTypeId), cancellationToken));
+            await propertyFieldApplicationService.GetPropertyFieldsAsync(cancellationToken));
     }
 
     [HttpGet("{propertyFieldId:int}")]
     [ActionName(nameof(GetPropertyFieldAsync))]
-    public async Task<PropertyFieldResponseContract> GetPropertyFieldAsync(int documentTypeId, int propertyFieldId, CancellationToken cancellationToken)
+    public async Task<PropertyFieldDefinitionResponseContract> GetPropertyFieldAsync(int propertyFieldId, CancellationToken cancellationToken)
     {
-        return PropertyFieldResponseContract.FromDomain(await propertyFieldApplicationService.GetPropertyFieldAsync(
-            new(documentTypeId), new(propertyFieldId), cancellationToken));
+        return PropertyFieldDefinitionResponseContract.FromDomain(await propertyFieldApplicationService.GetPropertyFieldAsync(
+            new(propertyFieldId), cancellationToken));
     }
 
     [HttpPost]
-    public async Task<ActionResult<PropertyFieldResponseContract>> CreatePropertyFieldAsync(int documentTypeId,
+    public async Task<ActionResult<PropertyFieldDefinitionResponseContract>> CreatePropertyFieldAsync(
         PropertyFieldRequestContract request, CancellationToken cancellationToken)
     {
-        PropertyField created = await propertyFieldApplicationService.CreatePropertyFieldAsync(
-            new(documentTypeId), request.ToDomain(), cancellationToken);
-        return CreatedAtAction(nameof(GetPropertyFieldAsync), new { documentTypeId, propertyFieldId = created.PropertyFieldId.Value },
-            PropertyFieldResponseContract.FromDomain(created));
+        PropertyFieldDefinition created = await propertyFieldApplicationService.CreatePropertyFieldAsync(
+            request.ToDomain(), cancellationToken);
+        return CreatedAtAction(nameof(GetPropertyFieldAsync), new { propertyFieldId = created.PropertyFieldId.Value },
+            PropertyFieldDefinitionResponseContract.FromDomain(created));
     }
 
     [HttpPut("{propertyFieldId:int}")]
-    public async Task<PropertyFieldResponseContract> UpdatePropertyFieldAsync(int documentTypeId, int propertyFieldId,
+    public async Task<PropertyFieldDefinitionResponseContract> UpdatePropertyFieldAsync(int propertyFieldId,
         PropertyFieldRequestContract request, CancellationToken cancellationToken)
     {
-        return PropertyFieldResponseContract.FromDomain(await propertyFieldApplicationService.UpdatePropertyFieldAsync(
-            new(documentTypeId), request.ToDomain(propertyFieldId), cancellationToken));
+        return PropertyFieldDefinitionResponseContract.FromDomain(await propertyFieldApplicationService.UpdatePropertyFieldAsync(
+            request.ToDomain(propertyFieldId), cancellationToken));
     }
 
     [HttpDelete("{propertyFieldId:int}")]
-    public async Task<IActionResult> DeletePropertyFieldAsync(int documentTypeId, int propertyFieldId, CancellationToken cancellationToken)
+    public async Task<IActionResult> DeletePropertyFieldAsync(int propertyFieldId, CancellationToken cancellationToken)
     {
-        await propertyFieldApplicationService.DeletePropertyFieldAsync(new(documentTypeId), new(propertyFieldId), cancellationToken);
+        await propertyFieldApplicationService.DeletePropertyFieldAsync(new(propertyFieldId), cancellationToken);
         return NoContent();
     }
 
-    [HttpGet("overrides")]
-    public async Task<PropertyFieldOverridesResponseContract> GetPropertyFieldOverridesAsync(
-        int documentTypeId, CancellationToken cancellationToken)
+    [HttpGet("{propertyFieldId:int}/document-types")]
+    public async Task<PropertyFieldDocumentTypesResponseContract> GetDocumentTypesForFieldAsync(int propertyFieldId,
+        CancellationToken cancellationToken)
     {
-        return PropertyFieldOverridesResponseContract.FromDomain(
-            await propertyFieldApplicationService.GetPropertyFieldOverridesAsync(new(documentTypeId), cancellationToken));
-    }
-
-    [HttpGet("{propertyFieldId:int}/override")]
-    [ActionName(nameof(GetPropertyFieldOverrideAsync))]
-    public async Task<ActionResult<PropertyFieldOverrideResponseContract>> GetPropertyFieldOverrideAsync(
-        int documentTypeId, int propertyFieldId, CancellationToken cancellationToken)
-    {
-        PropertyFieldOverride[] overrides = await propertyFieldApplicationService.GetPropertyFieldOverridesAsync(
-            new(documentTypeId), cancellationToken);
-        PropertyFieldOverride? fieldOverride = overrides.SingleOrDefault(item => item.PropertyFieldId.Value == propertyFieldId);
-        return fieldOverride is null ? NotFound() : PropertyFieldOverrideResponseContract.FromDomain(fieldOverride);
-    }
-
-    [HttpPost("{propertyFieldId:int}/override")]
-    public async Task<IActionResult> CreatePropertyFieldOverrideAsync(int documentTypeId, int propertyFieldId,
-        PropertyFieldOverrideRequestContract request, CancellationToken cancellationToken)
-    {
-        PropertyFieldOverride fieldOverride = request.ToDomain(documentTypeId, propertyFieldId);
-        await propertyFieldApplicationService.CreatePropertyFieldOverrideAsync(new(documentTypeId), fieldOverride, cancellationToken);
-        return CreatedAtAction(nameof(GetPropertyFieldOverrideAsync), new { documentTypeId, propertyFieldId },
-            PropertyFieldOverrideResponseContract.FromDomain(fieldOverride));
-    }
-
-    [HttpPut("{propertyFieldId:int}/override")]
-    public async Task<IActionResult> UpdatePropertyFieldOverrideAsync(int documentTypeId, int propertyFieldId,
-        PropertyFieldOverrideRequestContract request, CancellationToken cancellationToken)
-    {
-        await propertyFieldApplicationService.UpdatePropertyFieldOverrideAsync(
-            new(documentTypeId), request.ToDomain(documentTypeId, propertyFieldId), cancellationToken);
-        return NoContent();
-    }
-
-    [HttpDelete("{propertyFieldId:int}/override")]
-    public async Task<IActionResult> DeletePropertyFieldOverrideAsync(int documentTypeId, int propertyFieldId, CancellationToken cancellationToken)
-    {
-        await propertyFieldApplicationService.DeletePropertyFieldOverrideAsync(
-            new(documentTypeId), new(propertyFieldId), cancellationToken);
-        return NoContent();
+        return PropertyFieldDocumentTypesResponseContract.FromDomain(
+            await propertyFieldApplicationService.GetDocumentTypesForFieldAsync(new(propertyFieldId), cancellationToken));
     }
 }

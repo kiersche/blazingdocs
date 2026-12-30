@@ -4,7 +4,10 @@ export type Item = {
 }
 export type Field = {id: number, name: string, type: string, isRecommended: boolean, displayOrder: number}
 export type Kind = {id: number, name: string, ancestors: number[], fields: Field[]}
-export type Edit = {typeId: number, values: Record<number, string>, modified: string, reviewed: boolean}
+export type Category = {id: number, name: string}
+export type Edit = {
+  typeId: number, values: Record<number, string>, categoryIds: number[], modified: string, reviewed: boolean
+}
 export const titleId = 1, notesId = 3
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {

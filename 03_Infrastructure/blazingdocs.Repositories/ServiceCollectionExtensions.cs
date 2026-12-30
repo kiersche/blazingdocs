@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDocumentRepository, DocumentRepository>();
         services.AddScoped<IDocumentTypeRepository, DocumentTypeRepository>();
         services.AddScoped<IPropertyFieldRepository, PropertyFieldRepository>();
+        services.AddScoped<IDocumentTypePropertyFieldRepository, DocumentTypePropertyFieldRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IPhysicalDocumentContainerRepository, PhysicalDocumentContainerRepository>();
         services.AddTransient<IFileRepository, FileRepository>();

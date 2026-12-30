@@ -7,13 +7,10 @@ namespace blazingdocs.Domain;
 
 public interface IPropertyFieldRepository
 {
-    Task<PropertyField[]> GetPropertyFieldsAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken);
-    Task<PropertyField> GetPropertyFieldAsync(DocumentTypeId documentTypeId, PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
-    Task<PropertyField> CreatePropertyFieldAsync(DocumentTypeId documentTypeId, PropertyField propertyField, CancellationToken cancellationToken);
-    Task<PropertyField> UpdatePropertyFieldAsync(DocumentTypeId documentTypeId, PropertyField propertyField, CancellationToken cancellationToken);
-    Task DeletePropertyFieldAsync(DocumentTypeId documentTypeId, PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
-    Task<PropertyFieldOverride[]> GetPropertyFieldOverridesAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken);
-    Task CreatePropertyFieldOverrideAsync(DocumentTypeId documentTypeId, PropertyFieldOverride fieldOverride, CancellationToken cancellationToken);
-    Task UpdatePropertyFieldOverrideAsync(DocumentTypeId documentTypeId, PropertyFieldOverride fieldOverride, CancellationToken cancellationToken);
-    Task DeletePropertyFieldOverrideAsync(DocumentTypeId documentTypeId, PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
+    Task<PropertyFieldDefinition[]> GetPropertyFieldsAsync(CancellationToken cancellationToken);
+    Task<PropertyFieldDefinition> GetPropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
+    Task<PropertyFieldDefinition> CreatePropertyFieldAsync(PropertyFieldDefinition propertyField, CancellationToken cancellationToken);
+    Task<PropertyFieldDefinition> UpdatePropertyFieldAsync(PropertyFieldDefinition propertyField, CancellationToken cancellationToken);
+    Task DeletePropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
+    Task<DocumentType[]> GetDocumentTypesForFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
 }

@@ -21,7 +21,8 @@ internal sealed class DocumentTypeRepository(IDmsDbContext dbContext) : IDocumen
         }
 
         core.Model.DocumentType[] typeEntities = await dbContext.DocumentTypes.AsNoTracking()
-            .Include(documentType => documentType.PropertyFields).ToArrayAsync(cancellationToken);
+            .Include(documentType => documentType.DocumentTypePropertyFields).ThenInclude(assignment => assignment.PropertyField)
+            .ToArrayAsync(cancellationToken);
         PropertyFieldOverride[] fieldOverrides = await dbContext.PropertyFieldOverrides.AsNoTracking().ToArrayAsync(cancellationToken);
         return documentTypes = DocumentTypeAssembler.ResolveDocumentTypes(
             typeEntities.Select(documentType => documentType.ToDomain()),

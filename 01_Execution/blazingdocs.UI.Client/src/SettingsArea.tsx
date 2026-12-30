@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Layers, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
-import { api } from './api'
+import { api, type Category } from './api'
 
 export const categoriesRoute = '#/settings/categories'
-type Category = { id: number, name: string }
 type Change = { action: 'create' } | { action: 'rename' | 'delete', category: Category }
 
 export function SettingsArea() {

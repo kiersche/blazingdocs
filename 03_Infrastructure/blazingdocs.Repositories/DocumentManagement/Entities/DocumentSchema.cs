@@ -9,7 +9,9 @@ namespace blazingdocs.core.Model;
 internal static class DocumentSchema
 {
     public const int Root = 1, Correspondence = 2, Invoice = 3;
-    public const int Title = 1, DocumentDate = 2, Notes = 3;
+    public const int Title = PropertyFieldId.Title;
+    public const int DocumentDate = PropertyFieldId.DocumentDate;
+    public const int Notes = PropertyFieldId.Notes;
     private const int Sender = 4, Recipient = 5;
     private const int FirstCustomId = 100;
 
@@ -28,21 +30,43 @@ internal static class DocumentSchema
 
         EntityTypeBuilder<PropertyField> propertyFields = model.Entity<PropertyField>();
         propertyFields.Property(f => f.PropertyFieldId).HasIdentityOptions(startValue: FirstCustomId);
-        propertyFields.HasOne<DocumentType>().WithMany(t => t.PropertyFields)
-            .HasForeignKey(f => f.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
+        propertyFields.Property<string>("NormalizedName")
+            .HasComputedColumnSql("lower(btrim(\"Name\"))", stored: true);
+        propertyFields.HasIndex("NormalizedName").IsUnique();
         propertyFields.HasData(
-            CreatePropertyField(Title, Root, "Titel", 10),
-            CreatePropertyField(DocumentDate, Root, "Dokumentdatum", 20, PropertyType.Date),
-            CreatePropertyField(Notes, Root, "Notizen", 1000),
-            CreatePropertyField(Sender, Correspondence, "Absender", 30),
-            CreatePropertyField(Recipient, Correspondence, "Empfänger", 40),
-            CreatePropertyField(6, Invoice, "Rechnungsnummer", 50, recommended: true),
-            CreatePropertyField(7, Invoice, "Rechnungsbetrag", 60, PropertyType.Money, true),
-            CreatePropertyField(8, Invoice, "Fälligkeitsdatum", 70, PropertyType.Date),
-            CreatePropertyField(9, 4, "Vertragsnummer", 30),
-            CreatePropertyField(10, 4, "Vertragsbeginn", 40, PropertyType.Date),
-            CreatePropertyField(11, 4, "Vertragsende", 50, PropertyType.Date),
-            CreatePropertyField(12, 5, "Aussteller", 30));
+            CreatePropertyField(Title, "Titel"),
+            CreatePropertyField(DocumentDate, "Dokumentdatum", PropertyType.Date),
+            CreatePropertyField(Notes, "Notizen"),
+            CreatePropertyField(Sender, "Absender"),
+            CreatePropertyField(Recipient, "Empfänger"),
+            CreatePropertyField(6, "Rechnungsnummer"),
+            CreatePropertyField(7, "Rechnungsbetrag", PropertyType.Money),
+            CreatePropertyField(8, "Fälligkeitsdatum", PropertyType.Date),
+            CreatePropertyField(9, "Vertragsnummer"),
+            CreatePropertyField(10, "Vertragsbeginn", PropertyType.Date),
+            CreatePropertyField(11, "Vertragsende", PropertyType.Date),
+            CreatePropertyField(12, "Aussteller"));
+
+        documentTypes.HasMany(type => type.PropertyFields).WithMany(field => field.DocumentTypes)
+            .UsingEntity<DocumentTypePropertyField>(
+                link => link.HasOne(item => item.PropertyField).WithMany(field => field.DocumentTypePropertyFields)
+                    .HasForeignKey(item => item.PropertyFieldId).OnDelete(DeleteBehavior.Restrict),
+                link => link.HasOne(item => item.DocumentType).WithMany(type => type.DocumentTypePropertyFields)
+                    .HasForeignKey(item => item.DocumentTypeId).OnDelete(DeleteBehavior.Restrict),
+                link => link.HasKey(item => new { item.DocumentTypeId, item.PropertyFieldId }));
+        model.Entity<DocumentTypePropertyField>().HasData(
+            CreateAssignment(Root, Title, 10),
+            CreateAssignment(Root, DocumentDate, 20),
+            CreateAssignment(Root, Notes, 1000),
+            CreateAssignment(Correspondence, Sender, 30),
+            CreateAssignment(Correspondence, Recipient, 40),
+            CreateAssignment(Invoice, 6, 50, true),
+            CreateAssignment(Invoice, 7, 60, true),
+            CreateAssignment(Invoice, 8, 70),
+            CreateAssignment(4, 9, 30),
+            CreateAssignment(4, 10, 40),
+            CreateAssignment(4, 11, 50),
+            CreateAssignment(5, 12, 30));
 
         EntityTypeBuilder<PropertyFieldOverride> fieldOverrides = model.Entity<PropertyFieldOverride>();
         fieldOverrides.HasKey(o => new { o.DocumentTypeId, o.PropertyFieldId });
@@ -66,16 +90,25 @@ internal static class DocumentSchema
                 timestamp => DateOnly.FromDateTime(timestamp.UtcDateTime)));
     }
 
-    private static PropertyField CreatePropertyField(int propertyFieldId, int documentTypeId,
-        string propertyFieldName, int displayOrder, PropertyType propertyType = PropertyType.Text, bool recommended = false)
+    private static PropertyField CreatePropertyField(int propertyFieldId,
+        string propertyFieldName, PropertyType propertyType = PropertyType.Text)
     {
         return new()
         {
             PropertyFieldId = propertyFieldId,
-            DocumentTypeId = documentTypeId,
             PropertyFieldName = propertyFieldName,
+            PropertyType = propertyType
+        };
+    }
+
+    private static DocumentTypePropertyField CreateAssignment(int documentTypeId, int propertyFieldId,
+        int displayOrder, bool recommended = false)
+    {
+        return new()
+        {
+            DocumentTypeId = documentTypeId,
+            PropertyFieldId = propertyFieldId,
             DisplayOrder = displayOrder,
-            PropertyType = propertyType,
             IsRecommended = recommended
         };
     }

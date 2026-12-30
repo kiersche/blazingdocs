@@ -78,6 +78,21 @@ label textarea { resize: vertical }
 footer { padding: 16px 22px; border-top: 1px solid var(--line) }
 footer p { font-size: 13px; margin-bottom: 10px }
 .actions { flex-wrap: wrap; justify-content: space-between }
+.document-categories { margin-top: 18px; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) }
+#categories-title { color: #485c79; font-size: 13px; font-weight: 600 }
+.document-categories p { font-size: 14px }
+.badges { display: flex; flex-wrap: wrap; gap: 6px }
+.badges span { display: flex; align-items: center; max-width: 100%; padding: 4px 11px; border-radius: 16px; background: #eaf0ff; color: #234fba; font-size: 13px; font-weight: 550; overflow-wrap: anywhere }
+.badges button { padding: 5px; background: transparent; border: 0; border-radius: 50%; margin: -1px -7px -1px 3px }
+.badges button:hover { background: #d3e0ff }
+.badges svg { width: 15px; height: 15px }
+.category-picker > div:first-child { position: relative }
+.category-picker input { width: 100%; padding-right: 36px }
+.category-picker svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted) }
+#category-options { margin-top: 5px; max-height: 180px; overflow-y: auto; border: 1px solid var(--line); border-radius: 9px }
+#category-options:empty { display: none }
+#category-options [role=option] { cursor: pointer; padding: 9px 13px; overflow-wrap: anywhere }
+#category-options [aria-selected=true], #category-options [role=option]:hover { background: #eaf0ff; color: #234fcb }
 .settings header { color: #43536e }
 .categories { max-width: 960px }
 .categories .heading { justify-content: space-between }

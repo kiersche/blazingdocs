@@ -16,7 +16,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216103103_DocumentInbox";
+    public override string LastMigrationId => "20261230220049_IndependentPropertyFields";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -50,9 +50,10 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(categoryId);
 
-                b.Property<string>("Name")
+                b.Property<string>("CategoryName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("text")
+                    .HasColumnName("Name");
 
                 b.HasKey("CategoryId");
 
@@ -67,18 +68,21 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(documentId);
 
-                b.Property<DateTime>("Created")
-                    .HasColumnType("timestamp with time zone");
+                b.Property<DateTimeOffset>("DocumentCreatedTime")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("Created");
+
+                b.Property<DateTimeOffset>("DocumentModifiedTime")
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("Modified");
+
+                b.Property<DateTimeOffset?>("DocumentReviewedTime")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("ReviewedAt");
 
                 b.Property<int?>("DocumentTypeId")
                     .HasColumnType("integer");
-
-                b.Property<DateTime>("Modified")
-                    .IsConcurrencyToken()
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset?>("ReviewedAt")
-                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("DocumentId");
 
@@ -96,16 +100,18 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(documentTypeId);
                 NpgsqlPropertyBuilderExtensions.HasIdentityOptions(documentTypeId, 100L, null, null, null, null, null);
 
-                b.Property<string>("Name")
+                b.Property<string>("DocumentTypeName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("text")
+                    .HasColumnName("Name");
 
-                b.Property<int?>("ParentId")
-                    .HasColumnType("integer");
+                b.Property<int?>("ParentDocumentTypeId")
+                    .HasColumnType("integer")
+                    .HasColumnName("ParentId");
 
                 b.HasKey("DocumentTypeId");
 
-                b.HasIndex("ParentId");
+                b.HasIndex("ParentDocumentTypeId");
 
                 b.ToTable("DocumentTypes", t =>
                     {
@@ -116,31 +122,141 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         DocumentTypeId = 1,
-                        Name = "Dokument"
+                        DocumentTypeName = "Dokument"
                     },
                     new
                     {
                         DocumentTypeId = 2,
-                        Name = "Korrespondenz",
-                        ParentId = 1
+                        DocumentTypeName = "Korrespondenz",
+                        ParentDocumentTypeId = 1
                     },
                     new
                     {
                         DocumentTypeId = 3,
-                        Name = "Rechnung",
-                        ParentId = 2
+                        DocumentTypeName = "Rechnung",
+                        ParentDocumentTypeId = 2
                     },
                     new
                     {
                         DocumentTypeId = 4,
-                        Name = "Vertrag",
-                        ParentId = 1
+                        DocumentTypeName = "Vertrag",
+                        ParentDocumentTypeId = 1
                     },
                     new
                     {
                         DocumentTypeId = 5,
-                        Name = "Zeugnis",
-                        ParentId = 1
+                        DocumentTypeName = "Zeugnis",
+                        ParentDocumentTypeId = 1
+                    });
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.DocumentTypePropertyField", b =>
+            {
+                b.Property<int>("DocumentTypeId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("PropertyFieldId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("DisplayName")
+                    .HasColumnType("text");
+
+                b.Property<int>("DisplayOrder")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsRecommended")
+                    .HasColumnType("boolean");
+
+                b.HasKey("DocumentTypeId", "PropertyFieldId");
+
+                b.HasIndex("PropertyFieldId");
+
+                b.ToTable("DocumentTypePropertyFields");
+
+                b.HasData(
+                    new
+                    {
+                        DocumentTypeId = 1,
+                        PropertyFieldId = 1,
+                        DisplayOrder = 10,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 1,
+                        PropertyFieldId = 2,
+                        DisplayOrder = 20,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 1,
+                        PropertyFieldId = 3,
+                        DisplayOrder = 1000,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 2,
+                        PropertyFieldId = 4,
+                        DisplayOrder = 30,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 2,
+                        PropertyFieldId = 5,
+                        DisplayOrder = 40,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        PropertyFieldId = 6,
+                        DisplayOrder = 50,
+                        IsRecommended = true
+                    },
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        PropertyFieldId = 7,
+                        DisplayOrder = 60,
+                        IsRecommended = true
+                    },
+                    new
+                    {
+                        DocumentTypeId = 3,
+                        PropertyFieldId = 8,
+                        DisplayOrder = 70,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 4,
+                        PropertyFieldId = 9,
+                        DisplayOrder = 30,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 4,
+                        PropertyFieldId = 10,
+                        DisplayOrder = 40,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 4,
+                        PropertyFieldId = 11,
+                        DisplayOrder = 50,
+                        IsRecommended = false
+                    },
+                    new
+                    {
+                        DocumentTypeId = 5,
+                        PropertyFieldId = 12,
+                        DisplayOrder = 30,
+                        IsRecommended = false
                     });
             });
 
@@ -152,11 +268,12 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(fileId);
 
-                b.Property<string>("Description")
-                    .HasColumnType("text");
-
                 b.Property<int?>("DocumentId")
                     .HasColumnType("integer");
+
+                b.Property<string>("FileDescription")
+                    .HasColumnType("text")
+                    .HasColumnName("Description");
 
                 b.Property<string>("OriginalFilename")
                     .IsRequired()
@@ -208,16 +325,18 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(physicalDocumentContainerId);
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int?>("ParentPhysicalDocumentContainerId")
+                    .HasColumnType("integer")
+                    .HasColumnName("ParentId");
 
-                b.Property<int?>("ParentId")
-                    .HasColumnType("integer");
+                b.Property<string>("PhysicalDocumentContainerName")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("Name");
 
                 b.HasKey("PhysicalDocumentContainerId");
 
-                b.HasIndex("ParentId");
+                b.HasIndex("ParentPhysicalDocumentContainerId");
 
                 b.ToTable("PhysicalDocumentContainers");
             });
@@ -261,25 +380,23 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(propertyFieldId);
                 NpgsqlPropertyBuilderExtensions.HasIdentityOptions(propertyFieldId, 100L, null, null, null, null, null);
 
-                b.Property<int>("DisplayOrder")
-                    .HasColumnType("integer");
+                b.Property<string>("NormalizedName")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("text")
+                    .HasComputedColumnSql("lower(btrim(\"Name\"))", true);
 
-                b.Property<int>("DocumentTypeId")
-                    .HasColumnType("integer");
-
-                b.Property<bool>("IsRecommended")
-                    .HasColumnType("boolean");
-
-                b.Property<string>("Name")
+                b.Property<string>("PropertyFieldName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("text")
+                    .HasColumnName("Name");
 
                 b.Property<int>("PropertyType")
                     .HasColumnType("integer");
 
                 b.HasKey("PropertyFieldId");
 
-                b.HasIndex("DocumentTypeId");
+                b.HasIndex("NormalizedName")
+                    .IsUnique();
 
                 b.ToTable("PropertyFields");
 
@@ -287,109 +404,73 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         PropertyFieldId = 1,
-                        DisplayOrder = 10,
-                        DocumentTypeId = 1,
-                        IsRecommended = false,
-                        Name = "Titel",
+                        PropertyFieldName = "Titel",
                         PropertyType = 0
                     },
                     new
                     {
                         PropertyFieldId = 2,
-                        DisplayOrder = 20,
-                        DocumentTypeId = 1,
-                        IsRecommended = false,
-                        Name = "Dokumentdatum",
+                        PropertyFieldName = "Dokumentdatum",
                         PropertyType = 4
                     },
                     new
                     {
                         PropertyFieldId = 3,
-                        DisplayOrder = 1000,
-                        DocumentTypeId = 1,
-                        IsRecommended = false,
-                        Name = "Notizen",
+                        PropertyFieldName = "Notizen",
                         PropertyType = 0
                     },
                     new
                     {
                         PropertyFieldId = 4,
-                        DisplayOrder = 30,
-                        DocumentTypeId = 2,
-                        IsRecommended = false,
-                        Name = "Absender",
+                        PropertyFieldName = "Absender",
                         PropertyType = 0
                     },
                     new
                     {
                         PropertyFieldId = 5,
-                        DisplayOrder = 40,
-                        DocumentTypeId = 2,
-                        IsRecommended = false,
-                        Name = "Empfänger",
+                        PropertyFieldName = "Empfänger",
                         PropertyType = 0
                     },
                     new
                     {
                         PropertyFieldId = 6,
-                        DisplayOrder = 50,
-                        DocumentTypeId = 3,
-                        IsRecommended = true,
-                        Name = "Rechnungsnummer",
+                        PropertyFieldName = "Rechnungsnummer",
                         PropertyType = 0
                     },
                     new
                     {
                         PropertyFieldId = 7,
-                        DisplayOrder = 60,
-                        DocumentTypeId = 3,
-                        IsRecommended = true,
-                        Name = "Rechnungsbetrag",
+                        PropertyFieldName = "Rechnungsbetrag",
                         PropertyType = 3
                     },
                     new
                     {
                         PropertyFieldId = 8,
-                        DisplayOrder = 70,
-                        DocumentTypeId = 3,
-                        IsRecommended = false,
-                        Name = "Fälligkeitsdatum",
+                        PropertyFieldName = "Fälligkeitsdatum",
                         PropertyType = 4
                     },
                     new
                     {
                         PropertyFieldId = 9,
-                        DisplayOrder = 30,
-                        DocumentTypeId = 4,
-                        IsRecommended = false,
-                        Name = "Vertragsnummer",
+                        PropertyFieldName = "Vertragsnummer",
                         PropertyType = 0
                     },
                     new
                     {
                         PropertyFieldId = 10,
-                        DisplayOrder = 40,
-                        DocumentTypeId = 4,
-                        IsRecommended = false,
-                        Name = "Vertragsbeginn",
+                        PropertyFieldName = "Vertragsbeginn",
                         PropertyType = 4
                     },
                     new
                     {
                         PropertyFieldId = 11,
-                        DisplayOrder = 50,
-                        DocumentTypeId = 4,
-                        IsRecommended = false,
-                        Name = "Vertragsende",
+                        PropertyFieldName = "Vertragsende",
                         PropertyType = 4
                     },
                     new
                     {
                         PropertyFieldId = 12,
-                        DisplayOrder = 30,
-                        DocumentTypeId = 5,
-                        IsRecommended = false,
-                        Name = "Aussteller",
+                        PropertyFieldName = "Aussteller",
                         PropertyType = 0
                     });
             });
@@ -408,8 +489,9 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool?>("IsRecommended")
                     .HasColumnType("boolean");
 
-                b.Property<string>("Name")
-                    .HasColumnType("text");
+                b.Property<string>("PropertyFieldName")
+                    .HasColumnType("text")
+                    .HasColumnName("Name");
 
                 b.HasKey("DocumentTypeId", "PropertyFieldId");
 
@@ -424,20 +506,20 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                         PropertyFieldId = 2,
                         DisplayOrder = 35,
                         IsRecommended = true,
-                        Name = "Rechnungsdatum"
+                        PropertyFieldName = "Rechnungsdatum"
                     },
                     new
                     {
                         DocumentTypeId = 3,
                         PropertyFieldId = 4,
                         IsRecommended = true,
-                        Name = "Rechnungssteller"
+                        PropertyFieldName = "Rechnungssteller"
                     },
                     new
                     {
                         DocumentTypeId = 3,
                         PropertyFieldId = 5,
-                        Name = "Rechnungsempfänger"
+                        PropertyFieldName = "Rechnungsempfänger"
                     });
             });
 
@@ -449,10 +531,10 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(propertyValueId);
 
-                b.Property<DateTime?>("DateTimeValue")
+                b.Property<DateTimeOffset?>("DateTimeValue")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<DateTime?>("DateValue")
+                b.Property<DateTimeOffset?>("DateValue")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<float?>("FloatValue")
@@ -501,9 +583,28 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("blazingdocs.core.Model.DocumentType", "Parent")
                     .WithMany("Children")
-                    .HasForeignKey("ParentId");
+                    .HasForeignKey("ParentDocumentTypeId");
 
                 b.Navigation("Parent");
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.DocumentTypePropertyField", b =>
+            {
+                b.HasOne("blazingdocs.core.Model.DocumentType", "DocumentType")
+                    .WithMany("DocumentTypePropertyFields")
+                    .HasForeignKey("DocumentTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("blazingdocs.core.Model.PropertyField", "PropertyField")
+                    .WithMany("DocumentTypePropertyFields")
+                    .HasForeignKey("PropertyFieldId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("DocumentType");
+
+                b.Navigation("PropertyField");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.File", b =>
@@ -538,7 +639,7 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("blazingdocs.core.Model.PhysicalDocumentContainer", "Parent")
                     .WithMany("Children")
-                    .HasForeignKey("ParentId");
+                    .HasForeignKey("ParentPhysicalDocumentContainerId");
 
                 b.Navigation("Parent");
             });
@@ -566,15 +667,6 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("PropertyField");
 
                 b.Navigation("PropertyValue");
-            });
-
-        modelBuilder.Entity("blazingdocs.core.Model.PropertyField", b =>
-            {
-                b.HasOne("blazingdocs.core.Model.DocumentType", null)
-                    .WithMany("PropertyFields")
-                    .HasForeignKey("DocumentTypeId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.PropertyFieldOverride", b =>
@@ -605,9 +697,9 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
             {
                 b.Navigation("Children");
 
-                b.Navigation("Documents");
+                b.Navigation("DocumentTypePropertyFields");
 
-                b.Navigation("PropertyFields");
+                b.Navigation("Documents");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.PhysicalDocumentContainer", b =>
@@ -615,6 +707,11 @@ partial class DmsDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Children");
 
                 b.Navigation("PhysicalDocuments");
+            });
+
+        modelBuilder.Entity("blazingdocs.core.Model.PropertyField", b =>
+            {
+                b.Navigation("DocumentTypePropertyFields");
             });
 
         modelBuilder.Entity("blazingdocs.core.Model.PropertyValue", b =>

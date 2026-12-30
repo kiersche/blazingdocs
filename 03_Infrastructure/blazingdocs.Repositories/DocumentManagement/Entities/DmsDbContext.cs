@@ -7,6 +7,7 @@ public class DmsDbContext : DbContext, IDmsDbContext
     public DbSet<Category> Categories { get; set; } = null!;
     public DbSet<Document> Documents { get; set; } = null!;
     public DbSet<DocumentType> DocumentTypes { get; set; } = null!;
+    public DbSet<DocumentTypePropertyField> DocumentTypePropertyFields => Set<DocumentTypePropertyField>();
     public DbSet<PropertyFieldOverride> PropertyFieldOverrides => Set<PropertyFieldOverride>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

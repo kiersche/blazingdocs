@@ -23,6 +23,10 @@ internal static class ArchitectureTests
         CheckReferences(Infrastructure, Domain);
         CheckReferences(Contracts, Domain);
 
+        Require(typeof(PropertyFieldsController).GetCustomAttribute<RouteAttribute>()?.Template == "api/property-fields",
+            "Field definitions need their own resource route.");
+        Require(typeof(DocumentTypePropertyFieldsController).GetCustomAttribute<RouteAttribute>()?.Template ==
+            "api/document-types/{documentTypeId:int}/property-fields", "Assignments belong to a document type.");
         Require(typeof(DocumentTypesController).GetCustomAttribute<RouteAttribute>()?.Template == "api/document-types",
             "Document types need their own resource route.");
         Require(typeof(DocumentsController).GetMethod("GetDocumentTypesAsync") is null,

@@ -111,6 +111,12 @@ ihrem ursprünglichen Namen. Der MIME-Typ ergibt sich aus der Endung dieses
 Namens. Bei unbekannter oder fehlender Endung gilt `application/octet-stream`.
 Die Zuordnung anhand des Namens ist keine Prüfung des Dateiinhalts.
 
+Die Dokumentdetails zeigen zugewiesene Kategorien als Badges. Beim Bearbeiten
+filtert die Eingabe „Kategorie hinzufügen“ die noch verfügbaren Kategorien.
+Das × entfernt nur die Zuordnung zum Dokument. „Abbrechen“ verwirft alle
+Änderungen am Entwurf. „Speichern“ und „Fertig“ übernehmen die Auswahl
+gemeinsam mit den übrigen Metadaten.
+
 „Speichern“ behält den Bearbeitungsstatus bei. „Fertig“ gibt auch ein Dokument
 ohne Metadaten frei. Unter „Alle Dokumente“ lässt es sich wieder in den
 Posteingang legen. Die Suche berücksichtigt Titel, ursprünglichen Dateinamen
@@ -139,6 +145,15 @@ bei beiden Tabellen IDs ab 100. Explizite IDs bleiben für Migrationen möglich.
 Die [HTTP-API](docs/http-api.md) unterstützt die Verwaltung von Dokumentarten,
 Feldern, Kategorien und Ablageorten sowie die kombinierte Dokumentensuche.
 Die Basis-Dokumentart und ihre Felddefinitionen bleiben geschützt.
+
+Die Migration `IndependentPropertyFields` übernimmt vorhandene Felder mit
+ihren IDs, Empfehlungen und Reihenfolgen in einen gemeinsamen Katalog mit
+direkten Zuordnungen. Bei Namenskonflikten meldet sie die betroffenen IDs
+und bricht ab. Die Felder vor dem erneuten Versuch im alten Stand eindeutig
+benennen. Ein Rückwechsel auf das alte Schema ist nur möglich, solange jedes
+Feld genau eine direkte Zuordnung ohne abweichenden Anzeigenamen besitzt.
+Die bisherige Unterroute `/api/document-types/{typeId}/property-fields`
+verwaltet jetzt Zuordnungen. Felddefinitionen liegen unter `/api/property-fields`.
 
 Beide API-Tests erwarten einen separaten Testserver mit eigener migrierter
 Datenbank und eigenem Speicherpfad. Sie hinterlassen Testdokumente.

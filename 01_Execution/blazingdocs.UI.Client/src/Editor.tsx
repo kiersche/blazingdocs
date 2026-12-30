@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, Check, ChevronRight, PanelRight, Pencil, RotateCcw, Sparkles } from 'lucide-react'
 import { api, notesId, suggestion, titleId, type Edit, type Item, type Kind } from './api'
 import { Viewer } from './Viewer'
+import { DocumentCategories } from './DocumentCategories'
 
 type Props = {
   item: Item, types: Kind[], hasNext: boolean, close: () => void,
@@ -40,14 +41,14 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
   }
   async function save(action: 'metadata' | 'review' | 'revoke-review' | 'update-metadata-and-review') {
     if (!draft) return
-    const { modified, typeId, values } = draft
+    const { modified, typeId, values, categoryIds } = draft
     const metadata = action === 'metadata' || action === 'update-metadata-and-review'
     setBusy(true)
     setError('')
     try {
       const updated = await api<Edit>(path + '/' + action, {
         method: action === 'metadata' ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(metadata ? {modified, typeId, values} : {modified})
+        body: JSON.stringify(metadata ? {modified, typeId, values, categoryIds} : {modified})
       })
       setOriginal(updated)
       setDraft(updated)
@@ -96,6 +97,8 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
                   {types.map(t => <option key={t.id} value={t.id}>{'　'.repeat(t.ancestors.length)}{t.name}</option>)}
                 </select> : <strong>{kind.name}</strong>}
               </label>
+              <DocumentCategories editing={editing} ids={draft.categoryIds}
+                change={categoryIds => setDraft({...draft, categoryIds})}/>
               {kind.fields.map(field => {
                 const value = draft.values[field.id] ?? ''
                 const change = (v: string) => setDraft({...draft, values: {...draft.values, [field.id]: v}})
@@ -120,7 +123,14 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
             {draft && <>
               {editing && recommended.length > 0 && <p>{recommended.length - missing.length} von {recommended.length} empfohlenen Feldern ausgefüllt</p>}
               <div className="actions">
-                {editing ? <button disabled={busy} onClick={() => save('metadata')}>Speichern</button> :
+                {editing ? <>
+                  <button disabled={busy} onClick={() => {
+                    setDraft(original)
+                    setError('')
+                    setEditing(false)
+                  }}>Abbrechen</button>
+                  <button disabled={busy} onClick={() => save('metadata')}>Speichern</button>
+                </> :
                   <button disabled={busy} onClick={() => { setEditing(true); if (!localStorage.getItem('editorWidth')) setSize(40) }}><Pencil/>Bearbeiten</button>}
                 {draft.reviewed ? !editing && <button disabled={busy} onClick={() => save('revoke-review')}><RotateCcw/>Zurück in den Posteingang</button> :
                   <button className="primary" disabled={busy} onClick={() => save(dirty ? 'update-metadata-and-review' : 'review')}><Check/>{hasNext ? 'Fertig & weiter' : 'Fertig'}{hasNext && <ChevronRight/>}</button>}

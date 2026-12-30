@@ -11,6 +11,7 @@ public interface IDmsDbContext
     DbSet<Category> Categories { get; }
     DbSet<Document> Documents { get; }
     DbSet<DocumentType> DocumentTypes { get; }
+    DbSet<DocumentTypePropertyField> DocumentTypePropertyFields { get; }
     DbSet<PropertyFieldOverride> PropertyFieldOverrides { get; }
     DbSet<File> Files { get; }
     DbSet<PhysicalDocument> PhysicalDocuments { get; }

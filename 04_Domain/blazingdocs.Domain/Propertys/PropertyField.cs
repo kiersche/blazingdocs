@@ -1,3 +1,5 @@
+using blazingdocs.Domain.DocumentTypes;
+
 namespace blazingdocs.Domain.Propertys;
 
 public record PropertyField(
@@ -5,4 +7,7 @@ public record PropertyField(
     PropertyFieldName PropertyFieldName,
     PropertyType PropertyType,
     PropertyFieldRecommendation IsRecommended,
-    PropertyFieldDisplayOrder DisplayOrder);
+    PropertyFieldDisplayOrder DisplayOrder,
+    DocumentTypeId SourceDocumentTypeId,
+    bool IsInherited,
+    bool HasOverride);

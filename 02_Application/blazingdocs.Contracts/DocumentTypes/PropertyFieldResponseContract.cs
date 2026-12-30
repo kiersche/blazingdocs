@@ -19,14 +19,16 @@ public sealed class PropertyFieldResponseContract
 
     public required int DisplayOrder { get; init; }
 
+    public required int SourceDocumentTypeId { get; init; }
+    public required bool IsInherited { get; init; }
+    public required bool HasOverride { get; init; }
+
     public PropertyField ToDomain()
     {
         return new(
-        new(PropertyFieldId),
-        new(PropertyFieldName),
-        Enum.Parse<Domain.Propertys.PropertyType>(PropertyType),
-        new(IsRecommended),
-        new(DisplayOrder));
+            new(PropertyFieldId), new(PropertyFieldName),
+            Enum.Parse<Domain.Propertys.PropertyType>(PropertyType),
+            new(IsRecommended), new(DisplayOrder), new(SourceDocumentTypeId), IsInherited, HasOverride);
     }
 
     public static PropertyFieldResponseContract FromDomain(PropertyField propertyField)
@@ -37,7 +39,10 @@ public sealed class PropertyFieldResponseContract
             PropertyFieldName = propertyField.PropertyFieldName.Value,
             PropertyType = propertyField.PropertyType.ToString(),
             IsRecommended = propertyField.IsRecommended.Value,
-            DisplayOrder = propertyField.DisplayOrder.Value
+            DisplayOrder = propertyField.DisplayOrder.Value,
+            SourceDocumentTypeId = propertyField.SourceDocumentTypeId.Value,
+            IsInherited = propertyField.IsInherited,
+            HasOverride = propertyField.HasOverride
         };
     }
 }

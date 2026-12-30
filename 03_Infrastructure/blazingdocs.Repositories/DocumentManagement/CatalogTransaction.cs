@@ -24,6 +24,11 @@ internal static class CatalogTransaction
             await transaction.CommitAsync(cancellationToken);
             return result;
         }
+        catch (Exception exception) when (exception.GetBaseException() is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_PropertyFields_NormalizedName" })
+        {
+            throw new CatalogConflictException("Ein Feld mit diesem Namen existiert bereits.");
+        }
         catch (Exception exception) when (exception is DbUpdateConcurrencyException ||
             exception.GetBaseException() is PostgresException { SqlState: PostgresErrorCodes.SerializationFailure
                 or PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.DeadlockDetected })

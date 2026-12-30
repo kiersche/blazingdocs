@@ -100,7 +100,8 @@ HTTP 201 und einen `Location`-Header, Löschen liefert HTTP 204.
 | `/api/categories` | `{"name":"Auto"}` |
 | `/api/physical-document-containers` | `{"name":"Roter Ordner","parentId":8}` |
 | `/api/document-types` | `{"name":"Werkstattrechnung","parentId":3}` |
-| `/api/document-types/{typeId}/property-fields` | `{"name":"Kilometerstand","type":"Number","isRecommended":false,"displayOrder":80}` |
+| `/api/property-fields` | `{"name":"Kilometerstand","type":"Number"}` |
+| `/api/document-types/{typeId}/property-fields` | `{"propertyFieldId":42,"displayName":null,"isRecommended":false,"displayOrder":80}` |
 
 Bei Ablageorten bedeutet ein fehlendes oder leeres (`null`) `parentId` die oberste
 Ebene. Jede neue Dokumentart braucht eine übergeordnete Art. Beide Hierarchien
@@ -109,8 +110,30 @@ Felddefinitionen sind geschützt.
 
 Beim Schreiben einer Dokumentart enthält die Antwort `id`, `name` und `parentId`.
 Beim Lesen liefert die API zusätzlich `ancestors` und die wirksamen `fields`
-einschließlich Vererbung. Die Unterroute `property-fields` verwaltet ausschließlich
-die an dieser Art definierten Felder.
+einschließlich Vererbung. Jedes wirksame Feld enthält die ID der Art mit der
+direkten Zuordnung (`sourceDocumentTypeId`), den Vererbungsstatus (`isInherited`)
+und die Information, ob diese Art selbst eine Überschreibung hat (`hasOverride`).
+
+### Feldkatalog und direkte Zuordnungen
+
+1. Mit `POST /api/property-fields` eine Definition anlegen. Die Antwort enthält
+   `id`, `name` und `type`. Der Name muss nach dem Trimmen unabhängig von Groß-
+   und Kleinschreibung eindeutig sein. Der Datentyp ist unveränderlich.
+2. Mit `POST /api/document-types/{typeId}/property-fields` diese ID als
+   `propertyFieldId` zusammen mit Empfehlung und Reihenfolge zuordnen.
+   `displayName` ist optional. Bei `null` gilt der aktuelle Katalogname.
+   Die Zuordnung gilt auch für alle Unterarten. Eine weitere direkte Zuordnung
+   derselben ID ist nur in einem unabhängigen Zweig möglich.
+3. Mit `PUT /api/document-types/{typeId}/property-fields/{fieldId}` die lokalen
+   Einstellungen ersetzen. Die ID im Pfad genügt. `DELETE` auf dieser Route
+   entfernt nur die Zuordnung. Werte oder Overrides im betroffenen Teilbaum
+   verhindern das Entfernen. Verwendungen in anderen Zweigen bleiben unberührt.
+
+`GET /api/property-fields/{fieldId}/document-types` liefert die direkt
+zugeordneten Arten mit `id`, `name` und `parentId`. In Gegenrichtung listet
+`GET /api/document-types/{typeId}/property-fields` nur direkte Zuordnungen.
+Für die Dokumenterfassung bleibt die aufgelöste Feldliste der Dokumentart maßgeblich.
+Eine Definition ohne Zuordnung darf im Katalog bleiben.
 
 ### Geerbte Felder anpassen
 
@@ -143,11 +166,13 @@ die Freigabe nicht.
   geschützter Definitionen. Die UI sollte den Eingabestand erhalten.
 - **404** bei fehlender adressierter Ressource.
 - **409** bei veraltetem `modified`. Den aktuellen Stand neu laden und die
-  Änderungen abgleichen. Auch eine doppelt angelegte Feldanpassung führt zu 409.
+  Änderungen abgleichen. Doppelte Katalognamen, Zuordnungen im selben
+  Vererbungszweig und doppelte Feldanpassungen führen ebenfalls zu 409.
 - **409** schützt verwendete Einträge beim Löschen. Dazu zählen Kategorien mit
   Dokumenten, belegte Ablageorte, Eltern mit Kindern, Dokumentarten mit Dokumenten
-  oder eigenen Feldern sowie Felder mit Werten oder Anpassungen. Verschieben einer
-  Dokumentart ist gesperrt, wenn dadurch geerbte Felder wegfallen würden.
+  oder direkten Zuordnungen sowie Felder mit Zuordnungen, Werten oder Anpassungen.
+  Verschieben einer Dokumentart ist gesperrt, wenn dadurch geerbte Felder
+  wegfallen oder Felder im verschobenen Teilbaum doppelt zugeordnet würden.
 
 Die ausführbaren Beispiele stehen in [inbox.mjs](../tests/inbox.mjs) und
 [catalog.mjs](../tests/catalog.mjs). Beide Tests schreiben Daten und sind für

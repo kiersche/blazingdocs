@@ -59,9 +59,13 @@ nächstgelegene gesetzte Wert in der Vererbungskette.
 Client und Backend sollen die Regeln prüfen und die API verständliche
 Validierungsfehler liefern.
 
-Künftig sollen Felddefinitionen in einem eigenen Katalog unabhängig von
-Dokumentarten existieren. Mehrere Arten sollen dasselbe Feld auch ohne
-gemeinsame Vererbung nutzen können. Beim Anlegen und Bearbeiten einer
+Felddefinitionen haben einen eigenen Katalog. Ihre Namen sind unabhängig von
+Groß- und Kleinschreibung eindeutig. Mehrere Arten können dasselbe Feld auch
+ohne gemeinsame Vererbung nutzen. Anzeigename, Empfehlung und Reihenfolge
+gehören zur direkten Zuordnung. Geerbte Felder werden separat angepasst.
+Pro Vererbungspfad darf ein Feld nur einmal direkt zugeordnet sein.
+
+Beim Anlegen und Bearbeiten einer
 Dokumentart sollen Nutzer vorhandene Felder auswählen oder direkt neue
 anlegen können. Eine Formularvorschau soll die spätere Metadatenerfassung
 auch ohne Beispieldokument zeigen.

@@ -7,6 +7,14 @@ namespace blazingdocs.Domain.DocumentTypes;
 
 public static class DocumentTypeAssembler
 {
+    public static PropertyField ResolveDirectField(DocumentTypeId documentTypeId,
+        PropertyFieldDefinition definition, PropertyFieldAssignment assignment)
+    {
+        return new(definition.PropertyFieldId, assignment.DisplayName ?? definition.PropertyFieldName,
+            definition.PropertyType, assignment.IsRecommended, assignment.DisplayOrder, documentTypeId,
+            IsInherited: false, HasOverride: false);
+    }
+
     public static DocumentTypeDefinition[] ResolveDocumentTypes(
         IEnumerable<DocumentType> documentTypes, IEnumerable<PropertyFieldOverride> fieldOverrides)
     {
@@ -29,12 +37,14 @@ public static class DocumentTypeAssembler
 
             DocumentType documentType = typesById[documentTypeId];
             DocumentTypeDefinition? parentType = documentType.ParentDocumentTypeId is { } parentId ? ResolveDocumentType(parentId) : null;
-            Dictionary<PropertyFieldId, PropertyField> propertyFields = parentType?.PropertyFields.ToDictionary(field => field.PropertyFieldId) ?? [];
+            Dictionary<PropertyFieldId, PropertyField> propertyFields = parentType?.PropertyFields.ToDictionary(
+                field => field.PropertyFieldId, field => field with { IsInherited = true, HasOverride = false }) ?? [];
             foreach (PropertyFieldOverride fieldOverride in overridesByType[documentTypeId])
             {
                 PropertyField field = propertyFields[fieldOverride.PropertyFieldId];
                 propertyFields[field.PropertyFieldId] = field with
                 {
+                    HasOverride = true,
                     PropertyFieldName = fieldOverride.PropertyFieldName ?? field.PropertyFieldName,
                     IsRecommended = fieldOverride.IsRecommended ?? field.IsRecommended,
                     DisplayOrder = fieldOverride.DisplayOrder ?? field.DisplayOrder

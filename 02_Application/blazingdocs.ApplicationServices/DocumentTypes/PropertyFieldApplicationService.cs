@@ -9,48 +9,33 @@ namespace blazingdocs.ApplicationServices.DocumentTypes;
 internal sealed class PropertyFieldApplicationService(IPropertyFieldRepository propertyFieldRepository)
     : IPropertyFieldApplicationService
 {
-    public Task<PropertyField[]> GetPropertyFieldsAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken)
+    public Task<PropertyFieldDefinition[]> GetPropertyFieldsAsync(CancellationToken cancellationToken)
     {
-        return propertyFieldRepository.GetPropertyFieldsAsync(documentTypeId, cancellationToken);
+        return propertyFieldRepository.GetPropertyFieldsAsync(cancellationToken);
     }
 
-    public Task<PropertyField> GetPropertyFieldAsync(DocumentTypeId documentTypeId, PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
+    public Task<PropertyFieldDefinition> GetPropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
     {
-        return propertyFieldRepository.GetPropertyFieldAsync(documentTypeId, propertyFieldId, cancellationToken);
+        return propertyFieldRepository.GetPropertyFieldAsync(propertyFieldId, cancellationToken);
     }
 
-    public Task<PropertyField> CreatePropertyFieldAsync(DocumentTypeId documentTypeId, PropertyField propertyField, CancellationToken cancellationToken)
+    public Task<PropertyFieldDefinition> CreatePropertyFieldAsync(PropertyFieldDefinition propertyField, CancellationToken cancellationToken)
     {
-        return propertyFieldRepository.CreatePropertyFieldAsync(documentTypeId, propertyField, cancellationToken);
+        return propertyFieldRepository.CreatePropertyFieldAsync(propertyField, cancellationToken);
     }
 
-    public Task<PropertyField> UpdatePropertyFieldAsync(DocumentTypeId documentTypeId, PropertyField propertyField, CancellationToken cancellationToken)
+    public Task<PropertyFieldDefinition> UpdatePropertyFieldAsync(PropertyFieldDefinition propertyField, CancellationToken cancellationToken)
     {
-        return propertyFieldRepository.UpdatePropertyFieldAsync(documentTypeId, propertyField, cancellationToken);
+        return propertyFieldRepository.UpdatePropertyFieldAsync(propertyField, cancellationToken);
     }
 
-    public Task DeletePropertyFieldAsync(DocumentTypeId documentTypeId, PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
+    public Task DeletePropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
     {
-        return propertyFieldRepository.DeletePropertyFieldAsync(documentTypeId, propertyFieldId, cancellationToken);
+        return propertyFieldRepository.DeletePropertyFieldAsync(propertyFieldId, cancellationToken);
     }
 
-    public Task<PropertyFieldOverride[]> GetPropertyFieldOverridesAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken)
+    public Task<DocumentType[]> GetDocumentTypesForFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
     {
-        return propertyFieldRepository.GetPropertyFieldOverridesAsync(documentTypeId, cancellationToken);
-    }
-
-    public Task CreatePropertyFieldOverrideAsync(DocumentTypeId documentTypeId, PropertyFieldOverride fieldOverride, CancellationToken cancellationToken)
-    {
-        return propertyFieldRepository.CreatePropertyFieldOverrideAsync(documentTypeId, fieldOverride, cancellationToken);
-    }
-
-    public Task UpdatePropertyFieldOverrideAsync(DocumentTypeId documentTypeId, PropertyFieldOverride fieldOverride, CancellationToken cancellationToken)
-    {
-        return propertyFieldRepository.UpdatePropertyFieldOverrideAsync(documentTypeId, fieldOverride, cancellationToken);
-    }
-
-    public Task DeletePropertyFieldOverrideAsync(DocumentTypeId documentTypeId, PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
-    {
-        return propertyFieldRepository.DeletePropertyFieldOverrideAsync(documentTypeId, propertyFieldId, cancellationToken);
+        return propertyFieldRepository.GetDocumentTypesForFieldAsync(propertyFieldId, cancellationToken);
     }
 }
