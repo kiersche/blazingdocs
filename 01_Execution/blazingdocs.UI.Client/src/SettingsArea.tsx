@@ -1,30 +1,33 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Layers, ListTree, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
+import { ArrowLeft, Files, Layers, ListTree, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
 import { api, type Category } from './api'
+import { DocumentTypes } from './DocumentTypes'
 import { FieldCatalog } from './FieldCatalog'
 
 export const categoriesRoute = '#/settings/categories'
+export const typesRoute = '#/settings/document-types'
 const fieldsRoute = '#/settings/property-fields'
 export function settingsRoute() {
   const route = location.hash
-  return route === categoriesRoute || route === fieldsRoute ? route : undefined
+  return route === typesRoute || route === categoriesRoute || route === fieldsRoute ? route : undefined
 }
 type Change = { action: 'create' } | { action: 'rename' | 'delete', category: Category }
 
-export function SettingsArea({route}: {route: string}) {
+export function SettingsArea({route, guard}: {route: string, guard: {current: boolean}}) {
   return <main className="library settings">
     <nav aria-label="Einstellungen">
       <div className="brand"><span><Layers/></span>Blazingdocs</div>
       <a href="#/"><ArrowLeft/>Zum Archiv</a>
       <h3>Archivstruktur</h3>
       <div className="navgroup">
+        <a aria-current={route === typesRoute ? 'page' : undefined} href={typesRoute}><Files/>Dokumentarten</a>
         <a aria-current={route === fieldsRoute ? 'page' : undefined} href={fieldsRoute}><ListTree/>Felder</a>
         <a aria-current={route === categoriesRoute ? 'page' : undefined} href={categoriesRoute}><Tags/>Kategorien</a>
       </div>
     </nav>
     <div className="content">
       <header><Settings/><strong>Einstellungen</strong></header>
-      {route === fieldsRoute ? <FieldCatalog/> : <Categories/>}
+      {route === typesRoute ? <DocumentTypes guard={guard}/> : route === fieldsRoute ? <FieldCatalog/> : <Categories/>}
     </div>
   </main>
 }

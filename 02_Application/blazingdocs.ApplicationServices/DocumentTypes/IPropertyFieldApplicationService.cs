@@ -11,6 +11,7 @@ public interface IPropertyFieldApplicationService
     Task<PropertyFieldDefinition> GetPropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
     Task<PropertyFieldDefinition> CreatePropertyFieldAsync(PropertyFieldDefinition propertyField, CancellationToken cancellationToken);
     Task<PropertyFieldDefinition> UpdatePropertyFieldAsync(PropertyFieldDefinition propertyField, CancellationToken cancellationToken);
+    Task DeleteUnusedFieldsAsync(PropertyFieldDefinition[] fields, CancellationToken cancellationToken);
     Task DeletePropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
     Task<DocumentType[]> GetDocumentTypesForFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken);
 }

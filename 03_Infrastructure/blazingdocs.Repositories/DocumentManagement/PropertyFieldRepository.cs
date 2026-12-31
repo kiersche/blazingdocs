@@ -76,6 +76,31 @@ internal sealed class PropertyFieldRepository(IDmsDbContext dbContext) : IProper
         }, cancellationToken);
     }
 
+    public Task DeleteUnusedFieldsAsync(PropertyFieldDefinition[] fields, CancellationToken cancellationToken)
+    {
+        return CatalogTransaction.ExecuteChangeAsync(dbContext, async () =>
+        {
+            int[] ids = fields.Select(field => field.PropertyFieldId.Value).ToArray();
+            FieldEntity[] unused = await dbContext.PropertyFields.Where(field => ids.Contains(field.PropertyFieldId)
+                && !field.DocumentTypes.Any()
+                && !dbContext.Properties.Any(item => item.PropertyFieldId == field.PropertyFieldId)
+                && !dbContext.PropertyFieldOverrides.Any(item => item.PropertyFieldId == field.PropertyFieldId))
+                .ToArrayAsync(cancellationToken);
+            if (unused.Length != fields.Length || unused.Select(field => field.ToDomain()).Except(fields).Any())
+            {
+                throw new CatalogConflictException("Die Felder wurden inzwischen geändert oder zugeordnet. Bitte neu laden.");
+            }
+
+            foreach (PropertyFieldDefinition field in fields)
+            {
+                DocumentTypeRules.EnsureFieldEditable(field.PropertyFieldId);
+            }
+
+            dbContext.PropertyFields.RemoveRange(unused);
+            return unused.Length;
+        }, cancellationToken);
+    }
+
     public Task DeletePropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
     {
         return CatalogTransaction.ExecuteChangeAsync(dbContext, async () =>

@@ -1,16 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CalendarDays, CalendarClock, ChevronDown, Coins, Hash, LockKeyhole, Pencil,
-  Plus, Search, Sigma, Trash2, Type } from 'lucide-react'
+import { ChevronDown, LockKeyhole, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { fieldTypes } from './fieldTypes'
 import { api, type Field, type FieldDefinition, type Kind } from './api'
 
-const fieldTypes = {
-  Text: {label: 'Text', icon: Type},
-  Number: {label: 'Ganzzahl', icon: Hash},
-  Float: {label: 'Dezimalzahl', icon: Sigma},
-  Money: {label: 'Geldbetrag', icon: Coins},
-  Date: {label: 'Datum', icon: CalendarDays},
-  DateTime: {label: 'Datum und Uhrzeit', icon: CalendarClock}
-}
+import { ConfirmDelete } from './ConfirmDelete'
 
 type Usage = {kind: Kind, field: Field}
 type Change = {action: 'create'} | {action: 'rename' | 'delete', field: FieldDefinition}
@@ -28,6 +21,7 @@ function collectUsages(kinds: Kind[]) {
 }
 
 export function FieldCatalog() {
+  const [cleanup, setCleanup] = useState<FieldDefinition[]>()
   const [fields, setFields] = useState<FieldDefinition[]>([])
   const [kinds, setKinds] = useState<Kind[]>([])
   const [loading, setLoading] = useState(true)
@@ -55,6 +49,7 @@ export function FieldCatalog() {
   }, [loading])
 
   const usages = collectUsages(kinds)
+  const unused = fields.filter(field => !usages.has(field.id))
   const filter = query.trim().toLowerCase()
   const visible = fields.filter(field =>
     field.name.toLowerCase().includes(filter) || fieldTypes[field.type].label.toLowerCase().includes(filter) ||
@@ -63,8 +58,12 @@ export function FieldCatalog() {
   return <section className="overview field-catalog">
     <div className="heading">
       <h1>Felder {!loading && !error && <span>{visible.length}</span>}</h1>
-      <button className="primary" disabled={loading || error} onClick={() => setChange({action: 'create'})}>
-        <Plus/>Neues Feld</button>
+      <div className="actions">
+        <button disabled={loading || error || !unused.length} onClick={() => setCleanup(unused)}>
+          <Trash2/>Unbenutzte löschen ({unused.length})</button>
+        <button className="primary" disabled={loading || error} onClick={() => setChange({action: 'create'})}>
+          <Plus/>Neues Feld</button>
+      </div>
     </div>
     {loading ? <p role="status">Felder werden geladen …</p> :
       error ? <><p role="alert">Felder und Dokumentarten konnten nicht geladen werden.</p>
@@ -114,6 +113,19 @@ export function FieldCatalog() {
           </div>
         })}
       </div>}
+    {cleanup && <ConfirmDelete title="Unbenutzte Felder löschen?" cancel={() => setCleanup(undefined)}
+      remove={async () => {
+        await api<void>('/property-fields/delete-unused', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({fields: Object.fromEntries(cleanup.map(({id, name, type}) => [id, {name, type}]))})
+        })
+        setCleanup(undefined)
+        setExpanded(undefined)
+        await load()
+      }}>
+      <p>Diese Felder aus dem gesamten Katalog werden dauerhaft gelöscht, unabhängig vom Suchfilter.</p>
+      <ul>{cleanup.map(field => <li key={field.id}>{field.name} · {fieldTypes[field.type].label}</li>)}</ul>
+    </ConfirmDelete>}
     {change && <FieldDialog change={change} cancel={() => setChange(undefined)} saved={field => {
       setChange(undefined)
       setExpanded(field?.id)

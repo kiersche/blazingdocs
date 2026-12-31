@@ -2,19 +2,27 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDownUp, BadgeCheck, Check, ChevronRight, CloudUpload, File, Files, FileText,
   Inbox, Layers, Mail, ReceiptText, Search, Settings, Upload, X } from 'lucide-react'
-import { api, date, titleId, type Item, type Kind } from './api'
-import { SettingsArea, categoriesRoute, settingsRoute } from './SettingsArea'
+import { api, date, treeOrder, titleId, type Item, type Kind } from './api'
+import { SettingsArea, typesRoute, settingsRoute } from './SettingsArea'
 import './style.css'
 
 const Editor = lazy(() => import('./Editor'))
 const icons = [File, FileText, Mail, ReceiptText, File, BadgeCheck]
 type LibraryView = 'inbox' | 'all' | number
 function App() {
+  const guard = useRef(false)
   const [settings, setSettings] = useState(settingsRoute)
   const [archiveOpened, setArchiveOpened] = useState(!settings)
   useEffect(() => {
     function changeArea() {
       const inSettings = settingsRoute()
+      if (guard.current && inSettings !== typesRoute) {
+        if (!confirm('Ungespeicherte Änderungen an der Dokumentart verwerfen?')) {
+          history.replaceState(null, '', typesRoute)
+          return
+        }
+        guard.current = false
+      }
       if (!inSettings) setArchiveOpened(true)
       setSettings(inSettings)
     }
@@ -23,7 +31,7 @@ function App() {
   }, [])
   return <>
     {archiveOpened && <div hidden={!!settings}><Archive active={!settings}/></div>}
-    {settings && <SettingsArea route={settings}/>}
+    {settings && <SettingsArea route={settings} guard={guard}/>}
   </>
 }
 
@@ -41,7 +49,7 @@ function Archive({active}: {active: boolean}) {
   async function load() {
     try {
       const [catalog, list] = await Promise.all([api<Kind[]>('/document-types'), api<Item[]>('/documents')])
-      setTypes(catalog)
+      setTypes(treeOrder(catalog))
       setItems(list)
     } catch { setError('Dokumente konnten nicht geladen werden. Bitte Server und Datenbank prüfen.') }
     finally { setStatus('') }
@@ -52,9 +60,11 @@ function Archive({active}: {active: boolean}) {
       void load()
       return
     }
-    // Field names can change in settings without changing the document list.
     const controller = new AbortController()
-    api<Kind[]>('/document-types', {signal: controller.signal}).then(setTypes).catch(() => {
+    api<Kind[]>('/document-types', {signal: controller.signal}).then(catalog => {
+      setTypes(treeOrder(catalog))
+      setView(current => typeof current === 'number' && !catalog.some(type => type.id === current) ? 'all' : current)
+    }).catch(() => {
       if (!controller.signal.aborted) setError('Dokumentarten konnten nicht aktualisiert werden.')
     })
     return () => controller.abort()
@@ -118,7 +128,7 @@ function Archive({active}: {active: boolean}) {
             <Icon/>{t.name}</button>
         })}
       </div>
-      <a className="settings-link" href={categoriesRoute}><Settings/>Einstellungen</a>
+      <a className="settings-link" href={typesRoute}><Settings/>Einstellungen</a>
     </nav>
     <div className="content">
       <header>

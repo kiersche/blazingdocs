@@ -44,6 +44,14 @@ public class PropertyFieldsController(IPropertyFieldApplicationService propertyF
             request.ToDomain(propertyFieldId), cancellationToken));
     }
 
+    [HttpPost("delete-unused")]
+    public async Task<IActionResult> DeleteUnusedFieldsAsync(DeleteUnusedFieldsRequestContract request,
+        CancellationToken cancellationToken)
+    {
+        await propertyFieldApplicationService.DeleteUnusedFieldsAsync(request.ToDomain(), cancellationToken);
+        return NoContent();
+    }
+
     [HttpDelete("{propertyFieldId:int}")]
     public async Task<IActionResult> DeletePropertyFieldAsync(int propertyFieldId, CancellationToken cancellationToken)
     {

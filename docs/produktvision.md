@@ -65,10 +65,17 @@ ohne gemeinsame Vererbung nutzen. Anzeigename, Empfehlung und Reihenfolge
 gehören zur direkten Zuordnung. Geerbte Felder werden separat angepasst.
 Pro Vererbungspfad darf ein Feld nur einmal direkt zugeordnet sein.
 
-Beim Anlegen und Bearbeiten einer
-Dokumentart sollen Nutzer vorhandene Felder auswählen oder direkt neue
-anlegen können. Eine Formularvorschau soll die spätere Metadatenerfassung
-auch ohne Beispieldokument zeigen.
+Beim Anlegen und Bearbeiten einer Dokumentart lässt sich die spätere
+Metadatenerfassung ohne Beispieldokument ausprobieren. Der Entwurf umfasst
+auch neue Felddefinitionen und wird als Ganzes gespeichert oder verworfen.
+Geerbte Felder bleiben sichtbar. Eine Kopie einer Dokumentart verwendet
+dieselben Felddefinitionen und besitzt eigene Zuordnungen und Anpassungen.
+
+Beim Löschen einer Dokumentart ohne Dokumente und Unterarten entfallen ihre
+Zuordnungen und Anpassungen. Unbenutzte Felddefinitionen lassen sich getrennt
+nach Bestätigung löschen. Langfristig soll beim Verschieben angeboten werden,
+entfallende geerbte Felder als direkte Zuordnungen zu übernehmen. Bis dahin
+bleibt ein solcher Wechsel gesperrt.
 
 ## Posteingang und spätere Bearbeitung
 

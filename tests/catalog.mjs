@@ -50,6 +50,33 @@ const concurrentFields = await Promise.all(['Prüffeld',' PRÜFFELD '].map(name 
 assert.deepEqual(concurrentFields.map(response => response.status).sort(), [201,409])
 const createdField = await concurrentFields.find(response => response.ok).json()
 await remove(catalog + '/' + createdField.id)
+const inline = name => ({definition:{name,type:'Text'},assignment:{displayOrder:42,isRecommended:true}})
+const setup = {assignments:[], newFields:[inline('Testfeld A'),inline('Testfeld B')], overrides:{2:{name:'Belegdatum'}}}
+const draft = {name:'Entwurf', parentId:1, configuration:setup}
+await request('POST', types, {...draft,configuration:{...setup,newFields:[inline('Rollback'),inline('titel')]}},409)
+assert.ok(!(await get(types)).some(type => type.name === draft.name))
+assert.ok(!(await get(catalog)).some(field => field.name === 'Rollback'))
+const createdType = await create(types,draft)
+const draftPath = types + '/' + createdType.id
+const configured = await get(draftPath)
+assert.equal(configured.fields.length,5)
+assert.equal(configured.fields.find(field => field.id === 2).name,'Belegdatum')
+const links = await get(draftPath + '/property-fields')
+const pending = (await get(catalog)).filter(field => links.some(link => link.propertyFieldId === field.id))
+const purge = (fields, status) => request('POST',catalog + '/delete-unused',
+  {fields:Object.fromEntries(fields.map(field => [field.id,{name:field.name,type:field.type}]))},status)
+await put(draftPath,{...draft,name:'Verworfen',configuration:{...setup,newFields:[inline('Titel')]}},409)
+assert.deepEqual(await get(draftPath),configured)
+const updatedSetup = {assignments:[{...links[0],displayName:'Angepasst'}],newFields:[],overrides:{1:{isRecommended:true}}}
+await put(draftPath,{...draft,configuration:updatedSetup})
+assert.equal((await get(draftPath)).fields.find(field => field.id === 1).isRecommended,true)
+assert.equal((await get(draftPath)).fields.find(field => field.id === 2).name,'Dokumentdatum')
+await purge(pending,409)
+await remove(draftPath)
+await purge([...pending.slice(0,1),{...pending[1],name:'Veraltet'}],409)
+for (const field of pending) assert.deepEqual(await get(catalog + '/' + field.id),field)
+await purge(pending,204)
+for (const field of pending) await get(catalog + '/' + field.id,404)
 const definition = {type:'Number', name:'Kilometer'}
 await request('POST', catalog, {...definition, type:'Unknown'}, 400)
 await request('POST', catalog, {...definition, name:'  '}, 400)
@@ -145,7 +172,9 @@ await remove(containers + '/' + folder.id, 409)
 await remove(otherFields + '/' + km.id)
 await remove(otherPath)
 assert.equal((await get(path)).values[km.id], '123')
+await remove(childPath,409)
 await remove(override)
+await put(parentPath,{...parent,configuration:{assignments:[],newFields:[],overrides:{}}},409)
 await remove(fields + '/' + km.id, 409)
 const filters = {typeId:parent.id, categoryIds:[car.id,tax.id], reviewed:true, containerId:folder.id,
   text:'TEST 10%', dateFrom:'2026-03-19', dateTo:'2026-03-19', limit:1}

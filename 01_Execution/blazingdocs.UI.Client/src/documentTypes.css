@@ -1,0 +1,48 @@
+.settings .type-manager { max-width: 1180px }
+.type-layout { display: grid; grid-template-columns: minmax(190px, 26%) minmax(0, 1fr); align-items: start; gap: 18px }
+.type-tree { padding: 10px; display: grid; gap: 3px }
+.type-tree button, .type-field-row button, .field-picker button { border: none; text-align: left; justify-content: flex-start; overflow-wrap: anywhere }
+.type-tree button { color: #43536e; padding: 12px 8px }
+.type-tree button[aria-pressed=true], .type-tabs button[aria-pressed=true] { color: #234fcb; background: #eaf0ff; font-weight: 650 }
+.type-form { padding: 22px; min-width: 0; overflow-wrap: anywhere }
+.type-form h2 { flex: 1; min-width: 120px }
+.type-tabs, .reset-options { display: flex; gap: 6px; flex-wrap: wrap }
+.type-tabs { border-bottom: 1px solid var(--line); margin: 18px 0 0; padding-bottom: 14px }
+.type-tabs button, .reset-options button { border: none; padding: 9px; color: var(--muted) }
+.type-tabs + p { font-size: 14px; margin-top: 16px }
+.type-inputs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)) }
+.type-inputs label { min-width: 0 }
+.type-hint, .field-options p { font-size: 13px; margin-top: 9px }
+.field-heading { margin: 24px 0 10px }
+.field-heading button, .reset-options button { color: var(--blue) }
+.type-field { border-top: 1px solid var(--line) }
+.type-field.drop-target { box-shadow: inset 0 3px var(--blue) }
+.type-field-row { display: flex; align-items: center; padding: 5px 0 }
+.type-field-row button { padding: 9px 7px; color: var(--muted) }
+.type-field-row .type-toggle { flex: 1; min-width: 0; color: #172640; justify-content: space-between }
+.type-toggle small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 3px }
+.type-toggle[aria-expanded=true] svg { transform: rotate(180deg) }
+.grip { display: flex; cursor: grab; padding: 9px 2px; color: #70829e }
+.field-options { background: #f5f8ff; padding: 14px; margin-bottom: 12px; border-radius: 10px }
+.field-options p { margin: 0 }
+.reset-options button { margin-top: 10px; font-size: 13px }
+.type-form .type-buttons { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; justify-content: flex-end }
+.type-buttons .type-remove { color: #ac2626; margin-right: auto }
+.type-form [role=alert] { margin-top: 12px }
+.field-picker { margin-top: 12px; overflow-y: auto; max-height: 220px }
+.field-picker button { width: 100%; padding: 12px 6px }
+.field-picker small { color: var(--muted); margin-left: auto }
+.settings dialog li { margin: 6px 0 }
+@media (max-width: 1080px) {
+  .type-layout { grid-template-columns: minmax(0, 1fr) }
+  .type-tree { max-height: 220px; overflow: auto }
+}
+@media (max-width: 580px) {
+  .settings .navgroup { flex-wrap: wrap }
+  .settings .navgroup a { font-size: 13px; padding: 8px; gap: 5px }
+  .type-form { padding: 14px }
+  .type-tabs button { font-size: 13px; padding: 9px 6px; gap: 4px }
+  .grip { display: none }
+  .type-field-row button { padding: 12px 8px }
+  .type-inputs { gap: 0 }
+}

@@ -126,12 +126,28 @@ Art einschließlich ihrer Unterarten. „Alle Dokumente“ enthält auch den Pos
 Ein Typwechsel mit wegfallenden Werten erfordert zuerst deren bewusstes
 Entfernen und Speichern. Ein automatisches Mapping ist noch offen.
 
+Unter **Einstellungen → Dokumentarten** (`#/settings/document-types`) zeigt
+der Baum die Vererbung. Eine neue Art startet unter der ausgewählten Art.
+„Duplizieren“ übernimmt die übergeordnete Art, direkte Feldzuordnungen und
+Anpassungen in einen neuen Entwurf. Die Felddefinitionen bleiben gemeinsam.
+Neue Felder lassen sich im Entwurf anlegen. Mit Drag-and-drop oder den Pfeilen
+änderst du die Reihenfolge. Die Formularvorschau zeigt den Entwurf und erlaubt
+Testeingaben ohne Dokument. Diese Eingaben werden nie gespeichert.
+
+„Speichern“ übernimmt den ganzen Entwurf in einer Transaktion. „Abbrechen“
+verwirft ihn einschließlich neuer Felder. Ein Wechsel der übergeordneten Art
+ist gesperrt, wenn bisher geerbte Felder entfallen oder doppelt vorkommen.
+Löschen ist nur ohne Dokumente und Unterarten möglich. Die Felddefinitionen
+bleiben dabei im Katalog.
+
 Unter **Einstellungen → Felder** (`#/settings/property-fields`) lassen sich
 Felder anlegen, umbenennen und nach Bestätigung löschen. Der Datentyp steht
 nach dem Anlegen fest. Die Suche findet auch lokale Anzeigenamen, Datentypen
 und Dokumentarten. Eine aufgeklappte Zeile zeigt die direkten und geerbten
 Verwendungen sowie lokale Anpassungen. Basisfelder sind geschützt und
 zugeordnete Felder können erst nach Entfernen aller Zuordnungen gelöscht werden.
+„Unbenutzte löschen“ zeigt alle unzugeordneten Felder unabhängig von der
+aktuellen Suche und löscht die bestätigte Auswahl gemeinsam.
 
 Unter **Einstellungen → Kategorien** (`#/settings/categories`) lassen sich
 Kategorien auch bei leerem Archiv anlegen, suchen, umbenennen und nach

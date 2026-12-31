@@ -74,16 +74,27 @@ internal sealed class DocumentTypePropertyFieldRepository(IDmsDbContext dbContex
         return CatalogTransaction.ExecuteChangeAsync(dbContext, async () =>
         {
             DocumentTypePropertyField assignment = await LoadAssignmentAsync(documentTypeId, propertyFieldId, cancellationToken);
-            int[] affectedTypes = (await documentTypeRepository.GetDocumentTypesAsync(cancellationToken))
-                .Where(type => type.DocumentTypeId == documentTypeId || type.AncestorDocumentTypeIds.Contains(documentTypeId))
-                .Select(type => type.DocumentTypeId.Value).ToArray();
-            CatalogRules.EnsureUnused(await dbContext.PropertyFieldOverrides.AnyAsync(item =>
-                item.PropertyFieldId == propertyFieldId.Value && affectedTypes.Contains(item.DocumentTypeId), cancellationToken)
-                || await dbContext.Documents.AnyAsync(document => document.DocumentTypeId.HasValue
-                    && affectedTypes.Contains(document.DocumentTypeId.Value)
-                    && document.Properties.Any(item => item.PropertyFieldId == propertyFieldId.Value), cancellationToken));
+            await EnsureAssignmentsUnusedAsync(dbContext, documentTypeId, [propertyFieldId.Value],
+                await documentTypeRepository.GetDocumentTypesAsync(cancellationToken), cancellationToken);
             return dbContext.DocumentTypePropertyFields.Remove(assignment);
         }, cancellationToken);
+    }
+
+    internal static async Task EnsureAssignmentsUnusedAsync(IDmsDbContext dbContext, DocumentTypeId documentTypeId,
+        int[] fieldIds, DocumentTypeDefinition[] types, CancellationToken cancellationToken)
+    {
+        if (fieldIds.Length == 0)
+        {
+            return;
+        }
+
+        int[] affectedTypes = types.Where(type => type.DocumentTypeId == documentTypeId ||
+            type.AncestorDocumentTypeIds.Contains(documentTypeId)).Select(type => type.DocumentTypeId.Value).ToArray();
+        CatalogRules.EnsureUnused(await dbContext.PropertyFieldOverrides.AnyAsync(item =>
+            fieldIds.Contains(item.PropertyFieldId) && affectedTypes.Contains(item.DocumentTypeId), cancellationToken)
+            || await dbContext.Documents.AnyAsync(document => document.DocumentTypeId.HasValue
+                && affectedTypes.Contains(document.DocumentTypeId.Value)
+                && document.Properties.Any(item => fieldIds.Contains(item.PropertyFieldId)), cancellationToken));
     }
 
     public async Task<DomainOverride[]> GetPropertyFieldOverridesAsync(DocumentTypeId documentTypeId, CancellationToken cancellationToken)

@@ -6,4 +6,5 @@ public record DocumentType(
     DocumentTypeId DocumentTypeId,
     DocumentTypeName DocumentTypeName,
     DocumentTypeId? ParentDocumentTypeId,
-    PropertyField[] PropertyFields);
+    PropertyField[] PropertyFields,
+    DocumentTypeConfiguration? Configuration = null);

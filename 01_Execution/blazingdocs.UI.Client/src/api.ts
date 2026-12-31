@@ -8,7 +8,13 @@ export type FieldDefinition = {
 export type Field = FieldDefinition & {
   isRecommended: boolean, displayOrder: number, sourceDocumentTypeId: number, isInherited: boolean, hasOverride: boolean
 }
-export type Kind = {id: number, name: string, ancestors: number[], fields: Field[]}
+export type Kind = {parentId: number | null, id: number, name: string, ancestors: number[], fields: Field[]}
+export function treeOrder(types: Kind[], parent: number | null = null): Kind[] {
+  return types.filter(type => type.parentId === parent)
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    .flatMap(type => [type, ...treeOrder(types, type.id)])
+}
+
 export type Category = {id: number, name: string}
 export type Edit = {
   typeId: number, values: Record<number, string>, categoryIds: number[], modified: string, reviewed: boolean

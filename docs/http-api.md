@@ -114,6 +114,41 @@ einschließlich Vererbung. Jedes wirksame Feld enthält die ID der Art mit der
 direkten Zuordnung (`sourceDocumentTypeId`), den Vererbungsstatus (`isInherited`)
 und die Information, ob diese Art selbst eine Überschreibung hat (`hasOverride`).
 
+### Dokumentart mit kompletter Feldkonfiguration speichern
+
+`POST /api/document-types` und `PUT /api/document-types/{id}` akzeptieren optional
+`configuration`. Ohne diese Angabe bleiben Zuordnungen und Anpassungen beim
+Aktualisieren unverändert. Mit ihr ersetzt die Anfrage die gesamte lokale
+Konfiguration in einer Transaktion. Alle drei Sammlungen sind erforderlich.
+
+```json
+{
+  "name": "Werkstattbeleg",
+  "parentId": 1,
+  "configuration": {
+    "assignments": [
+      {"propertyFieldId": 7, "displayName": "Kosten", "isRecommended": true, "displayOrder": 40}
+    ],
+    "newFields": [
+      {
+        "definition": {"name": "Kilometerstand", "type": "Number"},
+        "assignment": {"isRecommended": false, "displayOrder": 50}
+      }
+    ],
+    "overrides": {"2": {"name": "Belegdatum"}}
+  }
+}
+```
+
+`assignments` enthält die direkten Zuordnungen zu vorhandenen Feldern.
+`newFields` legt Definition und Zuordnung gemeinsam an. Die Schlüssel von
+`overrides` sind geerbte Feld-IDs. Bei einem Konflikt bleibt auch der Katalog
+unverändert. Die Antwort enthält wie bisher die Stammdaten der Dokumentart.
+Beim Duplizieren verwendet der Client POST mit den vorhandenen Feld-IDs.
+
+`DELETE /api/document-types/{id}` entfernt die Art samt eigenen Zuordnungen
+und Anpassungen. Felddefinitionen bleiben erhalten.
+
 ### Feldkatalog und direkte Zuordnungen
 
 1. Mit `POST /api/property-fields` eine Definition anlegen. Die Antwort enthält
@@ -134,6 +169,13 @@ zugeordneten Arten mit `id`, `name` und `parentId`. In Gegenrichtung listet
 `GET /api/document-types/{typeId}/property-fields` nur direkte Zuordnungen.
 Für die Dokumenterfassung bleibt die aufgelöste Feldliste der Dokumentart maßgeblich.
 Eine Definition ohne Zuordnung darf im Katalog bleiben.
+
+`POST /api/property-fields/delete-unused` löscht nach Bestätigung die angegebenen
+unbenutzten Felder gemeinsam und liefert 204. Der Client übergibt die angezeigten
+Definitionen nach ID, etwa `{"fields":{"42":{"name":"Kilometerstand","type":"Number"}}}`.
+Fehlt ein Feld, hat sich dessen Definition geändert oder wird es inzwischen
+verwendet, wird die ganze Aktion mit 409 abgelehnt. Neu hinzugekommene Felder
+außerhalb der Auswahl bleiben erhalten.
 
 ### Geerbte Felder anpassen
 
@@ -170,7 +212,7 @@ die Freigabe nicht.
   Vererbungszweig und doppelte Feldanpassungen führen ebenfalls zu 409.
 - **409** schützt verwendete Einträge beim Löschen. Dazu zählen Kategorien mit
   Dokumenten, belegte Ablageorte, Eltern mit Kindern, Dokumentarten mit Dokumenten
-  oder direkten Zuordnungen sowie Felder mit Zuordnungen, Werten oder Anpassungen.
+  sowie Felder mit Zuordnungen, Werten oder Anpassungen.
   Verschieben einer Dokumentart ist gesperrt, wenn dadurch geerbte Felder
   wegfallen oder Felder im verschobenen Teilbaum doppelt zugeordnet würden.
 

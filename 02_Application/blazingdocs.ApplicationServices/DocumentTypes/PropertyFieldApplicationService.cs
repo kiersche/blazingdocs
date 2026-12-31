@@ -29,6 +29,11 @@ internal sealed class PropertyFieldApplicationService(IPropertyFieldRepository p
         return propertyFieldRepository.UpdatePropertyFieldAsync(propertyField, cancellationToken);
     }
 
+    public Task DeleteUnusedFieldsAsync(PropertyFieldDefinition[] fields, CancellationToken cancellationToken)
+    {
+        return propertyFieldRepository.DeleteUnusedFieldsAsync(fields, cancellationToken);
+    }
+
     public Task DeletePropertyFieldAsync(PropertyFieldId propertyFieldId, CancellationToken cancellationToken)
     {
         return propertyFieldRepository.DeletePropertyFieldAsync(propertyFieldId, cancellationToken);

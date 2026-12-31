@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Check, ChevronRight, PanelRight, Pencil, RotateCcw, Sparkles } from 'lucide-react'
-import { api, notesId, suggestion, titleId, type Edit, type Item, type Kind } from './api'
+import { ArrowLeft, Check, ChevronRight, PanelRight, Pencil, RotateCcw } from 'lucide-react'
+import { api, suggestion, type Edit, type Item, type Kind } from './api'
+import { MetadataFields } from './MetadataFields'
 import { Viewer } from './Viewer'
 import { DocumentCategories } from './DocumentCategories'
 
@@ -99,23 +100,8 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
               </label>
               <DocumentCategories editing={editing} ids={draft.categoryIds}
                 change={categoryIds => setDraft({...draft, categoryIds})}/>
-              {kind.fields.map(field => {
-                const value = draft.values[field.id] ?? ''
-                const change = (v: string) => setDraft({...draft, values: {...draft.values, [field.id]: v}})
-                return <div key={field.id}>
-                  <label>{field.name}
-                    {editing && field.isRecommended && <small>empfohlen</small>}
-                    {!editing ? <strong>{field.type === 'Date' && value ? value.split('-').reverse().join('.') :
-                      field.type === 'Money' ? value.replace('.', ',') || '–' : value || '–'}</strong> :
-                      field.id === notesId ? <textarea rows={3} value={value} onChange={e => change(e.target.value)}/> :
-                      <input type={field.type === 'Date' ? 'date' : 'text'} value={value}
-                        inputMode={field.type === 'Money' ? 'decimal' : 'text'}
-                        onChange={e => change(e.target.value)}/>}
-                  </label>
-                  {editing && field.id === titleId && !value && <button className="suggest" onClick={() => change(proposal)}>
-                    <Sparkles/>Vorschlag übernehmen · {proposal}</button>}
-                </div>
-              })}
+              <MetadataFields fields={kind.fields} values={draft.values} editing={editing} proposal={proposal}
+                onChange={values => setDraft({...draft, values})}/>
             </fieldset>}
           </div>
           <footer>
