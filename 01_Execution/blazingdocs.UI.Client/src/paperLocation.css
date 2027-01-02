@@ -1,0 +1,24 @@
+.paper-location { margin-top: 18px }
+#paper-title { font-size: 13px; font-weight: 600; color: #485c79; margin-bottom: 6px }
+.paper-location p { font-size: 14px }
+.paper-summary { background: #f5f8ff; padding: 12px; border-radius: 10px }
+.paper-summary p, .paper-summary label { margin-top: 10px }
+.paper-summary [role=alert] { margin-bottom: 0 }
+.place-path, .place-path > span, .paper-actions { display: flex; align-items: center; gap: 7px }
+.place-path, .paper-actions { flex-wrap: wrap }
+.place-path { font-weight: 400; color: #43536e; font-size: 14px; row-gap: 9px }
+.place-path > span { min-width: 0; overflow-wrap: anywhere }
+.place-path > span:last-child { font-weight: 600; color: #172640 }
+.place-path svg { color: var(--blue) }
+.place-path .path-arrow { width: 14px; color: var(--muted) }
+.paper-summary + .paper-actions { margin-top: 6px }
+.paper-actions button { padding: 8px 10px; font-size: 13px; gap: 6px }
+.paper-actions button:first-child { color: var(--blue) }
+.place-picker { color: inherit; border: 0; border-radius: 16px; width: min(94%, 560px); padding: 20px }
+.place-picker::backdrop { background: #17264066 }
+.place-picker .search { margin: 16px 0 10px; width: 100% }
+.place-results { max-height: 48dvh; overflow-y: auto }
+.place-results button { width: 100%; padding: 14px 8px; border: none; text-align: left; justify-content: space-between }
+.place-results button:focus-visible { outline-offset: -3px }
+.place-results [aria-pressed=true] { color: var(--blue); background: #eaf0ff }
+.place-picker > button { margin: 16px 0 0 auto }

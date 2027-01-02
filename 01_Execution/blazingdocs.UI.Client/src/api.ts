@@ -17,6 +17,7 @@ export function treeOrder(types: Kind[], parent: number | null = null): Kind[] {
 
 export type Category = {id: number, name: string}
 export type Edit = {
+  paper: {containerId: number, index: number | null} | null
   typeId: number, values: Record<number, string>, categoryIds: number[], modified: string, reviewed: boolean
 }
 export const titleId = 1, notesId = 3

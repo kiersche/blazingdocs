@@ -4,6 +4,14 @@ import { api, suggestion, type Edit, type Item, type Kind } from './api'
 import { MetadataFields } from './MetadataFields'
 import { Viewer } from './Viewer'
 import { DocumentCategories } from './DocumentCategories'
+import { PaperLocation, type PaperDraft, validPosition } from './PaperLocation'
+
+type Draft = Omit<Edit, 'paper'> & {paper: PaperDraft | null}
+
+function toDraft(edit: Edit): Draft {
+  const paper = edit.paper
+  return {...edit, paper: paper ? {containerId: paper.containerId, position: paper.index?.toString() ?? ''} : null}
+}
 
 type Props = {
   item: Item, types: Kind[], hasNext: boolean, close: () => void,
@@ -11,8 +19,8 @@ type Props = {
 }
 
 export default function Editor({item, types, close, hasNext, saved}: Props) {
-  const [draft, setDraft] = useState<Edit>()
-  const [original, setOriginal] = useState<Edit>()
+  const [draft, setDraft] = useState<Draft>()
+  const [original, setOriginal] = useState<Draft>()
   const [proposal, suggest] = useState(suggestion(item))
   const [editing, setEditing] = useState(!item.reviewedAt)
   const [error, setError] = useState('')
@@ -20,10 +28,11 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
   const [hidden, setHidden] = useState(false)
   const [size, setSize] = useState(() => Number(localStorage.getItem('editorWidth')) || (editing ? 40 : 28))
   const dirty = JSON.stringify(draft) !== JSON.stringify(original)
+  const invalidPosition = !!draft?.paper && !validPosition(draft.paper.position)
   const path = '/documents/' + item.id
 
   useEffect(() => {
-    api<Edit>(path).then(value => { setDraft(value); setOriginal(value) }).catch(e => setError(e.message))
+    api<Edit>(path).then(toDraft).then(value => { setDraft(value); setOriginal(value) }).catch(e => setError(e.message))
   }, [path])
   useEffect(() => {
     if (!dirty) return
@@ -41,18 +50,22 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
     localStorage.setItem('editorWidth', String(width))
   }
   async function save(action: 'metadata' | 'review' | 'revoke-review' | 'update-metadata-and-review') {
-    if (!draft) return
+    if (!draft || invalidPosition) return
     const { modified, typeId, values, categoryIds } = draft
+    const paper = draft.paper === original?.paper ? undefined : draft.paper
+      ? {containerId: draft.paper.containerId, index: draft.paper.position ? Number(draft.paper.position) : null}
+      : {containerId: null}
     const metadata = action === 'metadata' || action === 'update-metadata-and-review'
     setBusy(true)
     setError('')
     try {
       const updated = await api<Edit>(path + '/' + action, {
         method: action === 'metadata' ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(metadata ? {modified, typeId, values, categoryIds} : {modified})
+        body: JSON.stringify(metadata ? {modified, typeId, values, categoryIds, paper} : {modified})
       })
-      setOriginal(updated)
-      setDraft(updated)
+      const savedDraft = toDraft(updated)
+      setOriginal(savedDraft)
+      setDraft(savedDraft)
       setEditing(false)
       saved(action === 'review' || action === 'update-metadata-and-review', updated)
     } catch (e) { setError(String(e)) }
@@ -100,6 +113,7 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
               </label>
               <DocumentCategories editing={editing} ids={draft.categoryIds}
                 change={categoryIds => setDraft({...draft, categoryIds})}/>
+              <PaperLocation editing={editing} paper={draft.paper} change={paper => setDraft({...draft, paper})}/>
               <MetadataFields fields={kind.fields} values={draft.values} editing={editing} proposal={proposal}
                 onChange={values => setDraft({...draft, values})}/>
             </fieldset>}
@@ -115,11 +129,11 @@ export default function Editor({item, types, close, hasNext, saved}: Props) {
                     setError('')
                     setEditing(false)
                   }}>Abbrechen</button>
-                  <button disabled={busy} onClick={() => save('metadata')}>Speichern</button>
+                  <button disabled={busy || invalidPosition} onClick={() => save('metadata')}>Speichern</button>
                 </> :
                   <button disabled={busy} onClick={() => { setEditing(true); if (!localStorage.getItem('editorWidth')) setSize(40) }}><Pencil/>Bearbeiten</button>}
                 {draft.reviewed ? !editing && <button disabled={busy} onClick={() => save('revoke-review')}><RotateCcw/>Zurück in den Posteingang</button> :
-                  <button className="primary" disabled={busy} onClick={() => save(dirty ? 'update-metadata-and-review' : 'review')}><Check/>{hasNext ? 'Fertig & weiter' : 'Fertig'}{hasNext && <ChevronRight/>}</button>}
+                  <button className="primary" disabled={busy || invalidPosition} onClick={() => save(dirty ? 'update-metadata-and-review' : 'review')}><Check/>{hasNext ? 'Fertig & weiter' : 'Fertig'}{hasNext && <ChevronRight/>}</button>}
               </div>
             </>}
           </footer>

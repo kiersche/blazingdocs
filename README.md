@@ -117,6 +117,14 @@ Das × entfernt nur die Zuordnung zum Dokument. „Abbrechen“ verwirft alle
 Änderungen am Entwurf. „Speichern“ und „Fertig“ übernehmen die Auswahl
 gemeinsam mit den übrigen Metadaten.
 
+Unter **Papieroriginal** zeigt der Editor den vollständigen Ablagepfad mit
+den Symbolen aller Aufbewahrungsorte. „Ablageort wählen“ durchsucht alle
+Ebenen des Pfads. So findet etwa „Arbeitszimmer Rechnungen“ auch den Ordner
+„Rechnungen“ im Regal des Arbeitszimmers. Die Position innerhalb des gewählten
+Orts ist eine optionale ganze Zahl. Bei einem Ortswechsel wird sie geleert.
+„Entfernen“ löst nur die Zuordnung zum Papieroriginal. Alle Änderungen bleiben
+bis „Speichern“ oder „Fertig“ im Entwurf und lassen sich mit „Abbrechen“ verwerfen.
+
 „Speichern“ behält den Bearbeitungsstatus bei. „Fertig“ gibt auch ein Dokument
 ohne Metadaten frei. Unter „Alle Dokumente“ lässt es sich wieder in den
 Posteingang legen. Die Suche berücksichtigt Titel, ursprünglichen Dateinamen
