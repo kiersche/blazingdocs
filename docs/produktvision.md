@@ -83,14 +83,37 @@ Dokumente sollen sich auch stapelweise ohne manuelle Metadaten erfassen lassen.
 Im Posteingang sollen sie zur späteren Bearbeitung leicht auffindbar sein.
 Nutzer sollen ein Dokument auch unverändert als abgearbeitet bestätigen können.
 Leere empfohlene Felder verhindern die Freigabe nicht. Eingegebene Werte
-müssen zum Datentyp passen. Ohne Freigabezeitpunkt (`DocumentReviewedTime`) befindet sich
-ein Dokument im Posteingang. Speichern allein ändert daran nichts. Eine Freigabe
-lässt sich zurücknehmen. Später soll dieselbe Metadatenerfassung auch direkt beim
+müssen zum Datentyp passen. Ohne Freigabezeitpunkt (`DocumentReviewedTime`) erscheint
+ein Dokument in der regulären Liste des Posteingangs. Speichern allein ändert daran
+nichts. Eine Freigabe lässt sich zurücknehmen. Später soll dieselbe Metadatenerfassung auch direkt beim
 Upload mit optionaler sofortiger Freigabe verfügbar sein.
 
 Beim Wechsel der Dokumentart
 soll die Oberfläche eine Zuordnung der bisherigen Werte zu den neuen Feldern
 vorschlagen. Offen bleibt, ob einzelne Dokumente zusätzliche Felder erhalten können.
+
+### Neue Feldvorschläge für Bestandsdokumente
+
+Erhält eine Dokumentart ein neues `PropertyField`, soll die KI auch für bereits
+abgelegte Dokumente einen Wert vorschlagen können. Das gilt ebenso für Dokumente
+von Unterarten, die das Feld erben. Bekommt etwa „Korrespondenz“ das Feld
+„Absender“, kann die KI auch für vorhandene Rechnungen den Absender ermitteln.
+
+Der Posteingang soll dafür eine eigene Ansicht „Neue Feldvorschläge“ erhalten.
+Sie listet Bestandsdokumente mit offenen Vorschlägen auf, auch wenn sie bereits
+freigegeben sind. Die bisherige Freigabe bleibt erhalten. Ein Dokument kann
+also neue Vorschläge haben und trotzdem als abgearbeitet gelten.
+
+Beim Öffnen soll die Oberfläche gegenüber dem zuletzt geprüften Feldbestand
+neu hinzugekommene Felder mit „Neu“ kennzeichnen. Unveränderte Felder bleiben
+mit ihren bisherigen Werten zum Vergleich sichtbar. Eine Umbenennung desselben
+Felds zählt nicht als neues Feld. Die Kennzeichnung „KI-Vorschlag“ zeigt
+unabhängig davon, welche Werte noch zur Prüfung stehen.
+
+Nutzer können jeden Vorschlag übernehmen, vor der Übernahme bearbeiten oder
+verwerfen. Sobald alle Vorschläge für ein Dokument bearbeitet sind, verschwindet
+es aus dieser Ansicht. Die reguläre Bearbeitung im Posteingang bleibt davon
+unabhängig.
 
 ## Physische Ablage
 
@@ -173,20 +196,68 @@ ZIP-Download und automatische Sicherungen an ein separat konfiguriertes Ziel.
 Die gemeinsame Wiederherstellung und die Konsistenz zwischen Metadaten und Dateien
 sind noch auszuarbeiten.
 
-## Spätere Erweiterungsideen
+## KI-Unterstützung als spätere Erweiterung
 
-- Eine lokale KI könnte Metadaten und OCR-Texte für die Arbeit mit den Dokumenten
-  nutzen. Aufgaben, Modell und technische Umsetzung sind noch offen.
-- Auswertungen könnten beispielsweise den Zeitverlauf der Rechnungsbeträge für
-  die Kategorie „Auto“ über die letzten drei Jahre als Diagramm darstellen.
+Die KI soll Dokumenttexte einschließlich OCR-Text und vorhandene Metadaten
+nutzen können. Nutzer entscheiden, welche Vorschläge sie übernehmen, ändern
+oder verwerfen. Die KI darf weder gespeicherte Werte noch laufende Eingaben
+eigenständig überschreiben. Antworten und Auswertungen sollen sich anhand
+anklickbarer Originaldokumente mit möglichst genauen Seitenangaben prüfen lassen.
+
+### Intelligente Erfassung
+
+- **Dokumentart vorschlagen** – Beim Import soll die KI aus den im Archiv
+  definierten Dokumentarten die am besten passende vorschlagen, etwa
+  „Kfz-Werkstattrechnung“.
+- **Feldwerte vorschlagen** – Für die direkten und geerbten `PropertyFields`
+  der gewählten Dokumentart soll die KI passende Werte aus dem Dokument
+  ermitteln, etwa Rechnungsdatum, Betrag, Rechnungsnummer und Aussteller.
+- **Titel vorschlagen** – Aus dem Inhalt soll ein editierbarer Titel entstehen,
+  etwa „Inspektion VW Golf – Autohaus Müller – 12.03.2026“. Die oben beschriebene
+  Reihenfolge für die Titelermittlung gilt weiterhin.
+- **Kategorien vorschlagen** – Zu einer Werkstattrechnung könnten gleichzeitig
+  „Auto“, „Wartung“ und „steuerrelevant“ passen.
+- **Mögliche Dubletten erkennen** – Beim Import soll ein Hinweis auf bereits
+  vorhandene Exemplare erscheinen, auch bei unterschiedlichen Scans desselben
+  Schreibens.
+- **Bestandsdokumente ergänzen** – Vorschläge für nachträglich hinzugefügte
+  Felder sollen sich im Posteingang prüfen lassen.
+
+### Intelligentes Wiederfinden
+
+- **Semantische Suche** – Eine Suche wie „Zeig mir alle Unterlagen zu meiner
+  letzten Autoreparatur“ soll auch dann passende Dokumente finden, wenn darin
+  nur von einem Austausch der Bremsbeläge die Rede ist.
+- **Zusammengehörige Dokumente erkennen** – Zu einer Rechnung soll die KI
+  beispielsweise das zugehörige Angebot, die Auftragsbestätigung und eine
+  mögliche Mahnung finden und zur Verknüpfung vorschlagen.
+
+### Intelligente Wissenserschließung
+
+- **Dokumentenübergreifender Chat** – Nutzer sollen Fragen zum gesamten Archiv
+  stellen und mit Rückfragen vertiefen können, etwa „Wie viel habe ich in den
+  letzten drei Jahren für mein Auto ausgegeben?“ und „Wie viel davon entfiel
+  auf Reparaturen?“
+- **Dokumente zusammenfassen** – Die KI soll die Kernaussagen eines längeren
+  Schreibens kurz und verständlich wiedergeben.
+- **Fristen und Handlungsbedarf erkennen** – Die KI soll auf geforderte
+  Reaktionen und zugehörige Fristen hinweisen und die Fundstellen zeigen.
+- **Dokumente vergleichen** – Bei einem neuen Versicherungsvertrag soll die KI
+  etwa Änderungen an Beitrag, Selbstbeteiligung und Leistungen gegenüber dem
+  Vorjahr herausarbeiten.
+- **Auswertungen** – Ein Diagramm könnte beispielsweise zeigen, wie sich die
+  Rechnungsbeträge in der Kategorie „Auto“ über die letzten drei Jahre
+  entwickelt haben.
   Dafür benötigte strukturierte Daten, ihre Erfassung und fachliche Regeln sind
   noch zu bestimmen.
-- Eine erste Recherche hat ergeben, dass rechenintensive KI-Verarbeitungen oder
-  Vorverarbeitungen absehbar nicht auf lokaler Hardware ausgeführt werden. Als
-  Alternative scheint Mistral mit seinem Serverless-Tarif interessant zu sein.
-  Es muss noch näher beleuchtet werden, welche Vorverarbeitugnsschritte ggfs.
-  lokal durchgeführt werden können, um sensible Daten nicht zu Mistral
-  schicken zu müssen.
+
+### Betrieb und Datenschutz
+
+Modell und technische Umsetzung sind offen. Nach einer ersten Recherche kommen
+für rechenintensive Schritte voraussichtlich externe Dienste wie Mistral mit
+dem Serverless-Tarif infrage. Zu prüfen bleibt, welche Verarbeitung lokal
+möglich ist und wie sich durch lokale Vorverarbeitung vermeiden lässt, dass
+sensible Daten an externe Dienste gelangen.
 
 Diese Ideen erweitern das Zielbild; sie sind keine Voraussetzung dafür, zuerst
 einen nützlichen Ablauf vom Import bis zum Wiederfinden umzusetzen.
