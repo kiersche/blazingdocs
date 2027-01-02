@@ -120,7 +120,8 @@ unabhängig.
 Aufbewahrungsorte sind frei benennbare und verschachtelbare Container, keine
 geografischen Koordinaten. Beispielsweise liegt ein Dokument im „roten Ordner“,
 der wiederum im „Arbeitszimmer“ liegt. Diese Hierarchie soll genügen, um das
-Papieroriginal zu finden.
+Papieroriginal zu finden. Ein frei wählbares Symbol erleichtert die Orientierung.
+Es bestimmt weder die Art des Aufbewahrungsorts noch die zulässige Verschachtelung.
 
 Das Datenmodell verwendet `Document` für das erfasste Dokument und
 `PhysicalDocument` für sein Papieroriginal. Wenn ein Papieroriginal erfasst ist,

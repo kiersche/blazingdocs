@@ -149,6 +149,14 @@ zugeordnete Felder können erst nach Entfernen aller Zuordnungen gelöscht werde
 „Unbenutzte löschen“ zeigt alle unzugeordneten Felder unabhängig von der
 aktuellen Suche und löscht die bestätigte Auswahl gemeinsam.
 
+Unter **Einstellungen → Aufbewahrungsorte** (`#/settings/physical-document-containers`)
+lassen sich Orte für Papieroriginale im Baum verwalten. Das Plus neben einem
+Ort legt einen Unterort an. Ein Klick auf den Namen öffnet den Dialog zum
+Umbenennen, Verschieben oder Wechseln des Symbols. Die Suche berücksichtigt
+auch übergeordnete Orte. Nur Orte ohne Unterorte und Papieroriginale lassen
+sich löschen. Die Migration `ContainerIcons` gibt bestehenden Orten zunächst
+das Symbol „Box“.
+
 Unter **Einstellungen → Kategorien** (`#/settings/categories`) lassen sich
 Kategorien auch bei leerem Archiv anlegen, suchen, umbenennen und nach
 Bestätigung löschen. Verwendete Kategorien bleiben vor dem Löschen geschützt.

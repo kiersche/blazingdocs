@@ -1,0 +1,38 @@
+.places .empty { min-height: 340px }
+.places .empty p { max-width: 430px }
+.places .empty b { padding: 18px; border-radius: 50%; margin: 0 0 6px }
+.places .empty b svg { width: 32px; height: 32px }
+.place-row { display: flex; align-items: center; padding: 7px 16px; border-top: 1px solid var(--line) }
+.place-indent { flex: none; max-width: 25% }
+.place-row button { border: none; color: var(--muted); padding: 12px }
+.place-fold { flex: none; width: 36px }
+.place-row .place-name { flex: 1; text-align: left; min-width: 0; justify-content: flex-start; font-size: 15px; color: #172640; padding: 7px 12px 7px 4px }
+.place-name b { flex: none }
+.place-name b svg { width: 21px; height: 21px }
+.place-name span { overflow-wrap: anywhere }
+.place-name small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px }
+.place-name > svg { margin-left: auto; color: var(--muted) }
+.place-row .remove:enabled:hover { color: #ac2626; background: #fff1f1 }
+.place-row button:disabled:hover { background: white }
+.settings .place-dialog { width: min(480px, 94%) }
+.place-symbols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 18px }
+.place-symbols legend { color: #485c79; font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px }
+.place-symbols label { position: relative; display: grid; justify-items: center; gap: 6px; margin: 0; padding: 11px 0 8px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 500 }
+.place-symbols input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.place-symbols svg { width: 24px; height: 24px }
+.place-symbols label:hover { background: #f5f8ff }
+.place-symbols label:has(:checked) { color: #234fcb; background: #eaf0ff; border-color: var(--blue); font-weight: 650 }
+.place-symbols label:has(:focus-visible) { outline: 3px solid #85abff; outline-offset: 1px }
+@media (max-width: 680px) {
+  .settings .navgroup { flex-wrap: wrap }
+  .place-row { padding-inline: 5px }
+  .place-row button { padding: 12px 8px }
+  .place-row .place-name { gap: 3px; padding-right: 6px }
+  .place-name > svg { display: none }
+  .place-indent { max-width: 13% }
+  .place-fold { width: 28px }
+}
+@media (max-width: 460px) {
+  .settings .place-dialog { padding: 16px }
+  .place-symbols { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}

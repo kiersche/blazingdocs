@@ -17,6 +17,9 @@ internal static class DocumentSchema
 
     public static void ConfigureDocumentSchema(ModelBuilder model)
     {
+        model.Entity<PhysicalDocumentContainer>().Property(container => container.Icon)
+            .HasDefaultValue(Domain.PhysicalDocuments.PhysicalDocumentContainerIcon.Default);
+
         EntityTypeBuilder<DocumentType> documentTypes = model.Entity<DocumentType>();
         documentTypes.Property(t => t.DocumentTypeId).HasIdentityOptions(startValue: FirstCustomId);
         documentTypes.ToTable(t => t.HasCheckConstraint("CK_DocumentTypes_Root",

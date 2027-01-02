@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Files, Layers, ListTree, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
+import { Archive, ArrowLeft, Files, Layers, ListTree, Pencil, Plus, Search, Settings, Tag, Tags, Trash2 } from 'lucide-react'
 import { api, type Category } from './api'
 import { DocumentTypes } from './DocumentTypes'
+import { StoragePlaces } from './StoragePlaces'
 import { FieldCatalog } from './FieldCatalog'
 
 export const categoriesRoute = '#/settings/categories'
 export const typesRoute = '#/settings/document-types'
+const placesRoute = '#/settings/physical-document-containers'
 const fieldsRoute = '#/settings/property-fields'
 export function settingsRoute() {
   const route = location.hash
-  return route === typesRoute || route === categoriesRoute || route === fieldsRoute ? route : undefined
+  return route === placesRoute || route === typesRoute || route === categoriesRoute || route === fieldsRoute ? route : undefined
 }
 type Change = { action: 'create' } | { action: 'rename' | 'delete', category: Category }
 
@@ -23,11 +25,15 @@ export function SettingsArea({route, guard}: {route: string, guard: {current: bo
         <a aria-current={route === typesRoute ? 'page' : undefined} href={typesRoute}><Files/>Dokumentarten</a>
         <a aria-current={route === fieldsRoute ? 'page' : undefined} href={fieldsRoute}><ListTree/>Felder</a>
         <a aria-current={route === categoriesRoute ? 'page' : undefined} href={categoriesRoute}><Tags/>Kategorien</a>
+        <a aria-current={route === placesRoute ? 'page' : undefined} href={placesRoute}><Archive/>Aufbewahrungsorte</a>
       </div>
     </nav>
     <div className="content">
       <header><Settings/><strong>Einstellungen</strong></header>
-      {route === typesRoute ? <DocumentTypes guard={guard}/> : route === fieldsRoute ? <FieldCatalog/> : <Categories/>}
+      {route === typesRoute && <DocumentTypes guard={guard}/>}
+      {route === fieldsRoute && <FieldCatalog/>}
+      {route === categoriesRoute && <Categories/>}
+      {route === placesRoute && <StoragePlaces/>}
     </div>
   </main>
 }

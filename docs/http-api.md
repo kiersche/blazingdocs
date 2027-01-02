@@ -98,13 +98,19 @@ HTTP 201 und einen `Location`-Header, Löschen liefert HTTP 204.
 | Basisroute | Beispiel für POST und PUT |
 | --- | --- |
 | `/api/categories` | `{"name":"Auto"}` |
-| `/api/physical-document-containers` | `{"name":"Roter Ordner","parentId":8}` |
+| `/api/physical-document-containers` | `{"name":"Roter Ordner","parentId":8,"icon":"binder"}` |
 | `/api/document-types` | `{"name":"Werkstattrechnung","parentId":3}` |
 | `/api/property-fields` | `{"name":"Kilometerstand","type":"Number"}` |
 | `/api/document-types/{typeId}/property-fields` | `{"propertyFieldId":42,"displayName":null,"isRecommended":false,"displayOrder":80}` |
 
 Bei Ablageorten bedeutet ein fehlendes oder leeres (`null`) `parentId` die oberste
-Ebene. Jede neue Dokumentart braucht eine übergeordnete Art. Beide Hierarchien
+Ebene. Das optionale `icon` ist ein reines Anzeigesymbol. Bei POST ohne Symbol
+gilt `box`, bei PUT ohne Symbol bleibt das bisherige erhalten. Antworten
+enthalten das Symbol. Zulässig sind `house`, `room`, `cabinet`, `shelf`, `drawer`,
+`archive`, `box`, `binder`, `folder`, `envelope`, `safe` und `briefcase`.
+Unbekannte Symbole führen zu HTTP 400.
+
+Jede neue Dokumentart braucht eine übergeordnete Art. Beide Hierarchien
 müssen zyklenfrei bleiben. Die Basisart „Dokument“ (ID 1) und ihre eigenen
 Felddefinitionen sind geschützt.
 

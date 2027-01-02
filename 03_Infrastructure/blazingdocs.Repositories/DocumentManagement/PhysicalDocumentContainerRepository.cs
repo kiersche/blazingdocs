@@ -50,6 +50,7 @@ internal sealed class PhysicalDocumentContainerRepository(IDmsDbContext dbContex
             CatalogRules.ValidateParent(physicalDocumentContainer.PhysicalDocumentContainerId,
                 physicalDocumentContainer.ParentPhysicalDocumentContainerId,
                 containers.ToDictionary(item => item.PhysicalDocumentContainerId, item => item.ParentPhysicalDocumentContainerId));
+            entity.Icon = physicalDocumentContainer.Icon?.Value ?? entity.Icon;
             entity.PhysicalDocumentContainerName = physicalDocumentContainer.PhysicalDocumentContainerName.Value;
             entity.ParentPhysicalDocumentContainerId = physicalDocumentContainer.ParentPhysicalDocumentContainerId?.Value;
             return entity;

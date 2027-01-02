@@ -9,6 +9,8 @@ public class PhysicalDocumentContainer
     [Column("Name")]
     public string PhysicalDocumentContainerName { get; set; } = null!;
 
+    public string Icon { get; set; } = Domain.PhysicalDocuments.PhysicalDocumentContainerIcon.Default;
+
     [Column("ParentId")]
     public int? ParentPhysicalDocumentContainerId { get; set; }
     public PhysicalDocumentContainer? Parent { get; set; }
@@ -19,9 +21,10 @@ public class PhysicalDocumentContainer
     public Domain.PhysicalDocuments.PhysicalDocumentContainer ToDomain()
     {
         return new(
-        new(PhysicalDocumentContainerId),
-        new(PhysicalDocumentContainerName),
-        ParentPhysicalDocumentContainerId is { } parentPhysicalDocumentContainerId ? new(parentPhysicalDocumentContainerId) : null);
+            new(PhysicalDocumentContainerId),
+            new(PhysicalDocumentContainerName),
+            ParentPhysicalDocumentContainerId is { } parentId ? new(parentId) : null,
+            new(Icon));
     }
 
     public static PhysicalDocumentContainer FromDomain(Domain.PhysicalDocuments.PhysicalDocumentContainer physicalDocumentContainer)
@@ -30,6 +33,7 @@ public class PhysicalDocumentContainer
         {
             PhysicalDocumentContainerId = physicalDocumentContainer.PhysicalDocumentContainerId.Value,
             PhysicalDocumentContainerName = physicalDocumentContainer.PhysicalDocumentContainerName.Value,
+            Icon = physicalDocumentContainer.Icon?.Value ?? Domain.PhysicalDocuments.PhysicalDocumentContainerIcon.Default,
             ParentPhysicalDocumentContainerId = physicalDocumentContainer.ParentPhysicalDocumentContainerId?.Value
         };
     }
